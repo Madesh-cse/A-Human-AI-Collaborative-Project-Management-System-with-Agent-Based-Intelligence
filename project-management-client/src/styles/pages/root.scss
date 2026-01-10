@@ -1,0 +1,16 @@
+
+// components specific styles for root page
+@use "../abstracts/variables" as * ;
+@use "../abstracts/mixins" as *;
+
+
+// component based styles
+
+//REGISTER COMPONENT STYLES HERE
+@use "../components/Register/register";
+
+// LOGIN COMPONENT STYLES HERE
+@use "../components/Login/login";
+
+// REGISTER MODEL COMPONENT STYLES HERE
+@use "../components/Model/registerModel";
