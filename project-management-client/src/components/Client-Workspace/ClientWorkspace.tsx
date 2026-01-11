@@ -1,19 +1,33 @@
 import { useState } from "react"
+import { BiHomeAlt2 } from "react-icons/bi";
+import { MdMoreHoriz } from "react-icons/md";
+import Step1 from "./Step1";
+import Step2 from "./Step2";
 
 function ClientWorkspace() {
+
+    const[userName,setuserName] = useState<string>("");
+    const [profileImage,setprofileImage] = useState<File | null>(null)
+    // create a state variable to update the next step
+    const [step, setstep] = useState<number>(1)
+    // create a state variable for the workspace name
     const[workspace_name, setworkspace_name] = useState("");
 
+    // create a dynamic approach if the workspace state contain the input the button want to get active
     const isActive = workspace_name.length > 0;
 
+    // make a dynamic navigation 
+    const isdisabledHome = true;
+
+    // getting the logic for the title of the work space
     const getInitialValue = (text:string): string=>{
         return text.trim().split(/\s+/).filter(Boolean).slice(0,2).map(word=>word[0].toUpperCase()).join("")
     }
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement>)=>{
-        if(e.target.value.length <=50){
-            setworkspace_name(e.target.value);
-        }
-    }
+    // nextstep function help to move to all the component and previous component
+  const nextStep = () => setstep((prev) => Math.min(prev + 1, 4));
+  const prevStep = () => setstep((prev) => Math.max(prev - 1, 1));
+
 
   return (
     <section className="client-workspace">
@@ -25,23 +39,24 @@ function ClientWorkspace() {
                            {getInitialValue(workspace_name)}
                         </div>
                     )}
+                    <div className="sidebar-navigation">
+                        <div  className={`Home-navigation ${isdisabledHome ? "disabled" : ""}`}><BiHomeAlt2/></div>
+                        <p>Home</p>
+                        <div className={`more-navigation ${isdisabledHome ? "disabled": ""}`}><MdMoreHoriz/></div>
+                        <p>More</p>
+                    </div>
                 </div>
                 <div className="client-workspace_title-content">
                     <h3>{workspace_name}</h3>
                 </div>
                 <div className="client-workspace_main-content">
-                    <p className="step-to-work">Step 1 of 4</p>
-                    <div className="client-workspace_main_content_title">
-                        <h1>What do you want to call your Slack workspace?</h1>
-                        <p>Choose something that your team will recognise, such as the name of your company or team.</p>
-                        <div className="workspace_input">
-                            <input type="text" maxLength={50} placeholder="e.g. A1 or A1 Marketing" onChange={handleChange} />
-                            <span className="counter">{workspace_name.length}/50</span>
-                        </div>
-                        <div className="workspace-btn">
-                            <button disabled={!isActive} className={isActive ? "show-btn": "btn"}>Next</button>
-                        </div>
-                    </div>
+                    <p className="step-to-work">Step {step} of 4</p>
+                    {step === 1 &&(
+                        <Step1 workspaceName={workspace_name} setworkspaceName={setworkspace_name} onNext={nextStep}/>
+                    )}
+                    {step === 2 &&(
+                        <Step2 userName={userName} setuserName={setuserName} profileImage={profileImage} setprofileImage={setprofileImage} onNext={nextStep} onPrev={prevStep}/>
+                    )}
                 </div>
             </div>
         </div>
