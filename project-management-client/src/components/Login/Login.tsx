@@ -2,9 +2,11 @@ import { NavLink } from "react-router-dom";
 import { TbWorld } from "react-icons/tb";
 import { useState } from "react";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
 
 
 function Login() {
+    const navigate = useNavigate()
     // create a sate for authentication data
     const [authuserData, setauthuserData] = useState({
         email:"",
@@ -50,6 +52,8 @@ function Login() {
         finally{
             setloading(false);
         }
+        // navigate to the client workspace after successful login
+        navigate("/client-workspace");
     }
 
   return (
@@ -74,7 +78,7 @@ function Login() {
           <div className="register__form">
             <form action="" onSubmit={handleAuthSubmit}>
               <div className="Email">
-                <input type="email" name="email" value={authuserData.email}  placeholder="name@work-email.com" onChange={handleChange}  />
+                <input type="email" name="email" value={authuserData.email}  placeholder="name@work-email.com" onChange={handleChange} autoComplete="off"  />
                 {error && <p className="error-text">{"Email is Wrong"}</p>}
               </div>
               <div className="Email">
