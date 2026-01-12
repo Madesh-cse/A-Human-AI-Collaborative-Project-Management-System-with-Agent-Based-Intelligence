@@ -1,4 +1,8 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
+import Step3Model from "../Model/Step3Model";
+import type { SkipStep3Process } from "../Model/Step3Model";
+
+
 
 interface emailInvitationProps {
   inviteEmail: string[];
@@ -14,6 +18,7 @@ function Step3({
   onPrev,
 }: emailInvitationProps) {
 
+  const modelRef = useRef<SkipStep3Process>(null);
 
   // create a state variable to hold the mutiple email in a variable
   const [emailValues, setemailValues] = useState<string>(
@@ -58,6 +63,11 @@ function Step3({
     }
   };
 
+  // function for working model
+  const handleModelChange = ()=>{
+    modelRef.current?.open();
+  }
+
   return (
     <div className="client-workspace_first-content">
       <div className="client-workspace_main_content_title">
@@ -90,8 +100,10 @@ function Step3({
           >
             Next
           </button>
+          <button className="step3model-btn" onClick={handleModelChange}>Skip this step</button>
         </div>
       </div>
+      <Step3Model ref={modelRef} skip={onNext}/> 
     </div>
   );
 }
