@@ -3,15 +3,20 @@ import { BiHomeAlt2 } from "react-icons/bi";
 import { MdMoreHoriz } from "react-icons/md";
 import Step1 from "./Step1";
 import Step2 from "./Step2";
+import Step3 from "./Step3";
 
 function ClientWorkspace() {
 
     const[userName,setuserName] = useState<string>("");
+    // create a state variable for handle the profile image
     const [profileImage,setprofileImage] = useState<File | null>(null)
     // create a state variable to update the next step
     const [step, setstep] = useState<number>(1)
     // create a state variable for the workspace name
     const[workspace_name, setworkspace_name] = useState("");
+
+    // create a state for handling the email invitation
+    const[emailInvite, setemailInvite] = useState<string[]>([])
 
     // create a dynamic approach if the workspace state contain the input the button want to get active
     const isActive = workspace_name.length > 0;
@@ -56,6 +61,9 @@ function ClientWorkspace() {
                     )}
                     {step === 2 &&(
                         <Step2 userName={userName} setuserName={setuserName} profileImage={profileImage} setprofileImage={setprofileImage} onNext={nextStep} onPrev={prevStep}/>
+                    )}
+                    {step === 3 && (
+                        <Step3 inviteEmail={emailInvite} setinviteEmail={setemailInvite} onNext={nextStep} onPrev={prevStep}/>
                     )}
                 </div>
             </div>
