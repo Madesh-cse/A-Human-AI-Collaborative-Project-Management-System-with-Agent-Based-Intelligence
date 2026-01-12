@@ -1,0 +1,83 @@
+<mxfile host="65bd71144e">
+    <diagram id="o2R7VlITXcTLiuA6ryOU" name="Page-1">
+        <mxGraphModel dx="702" dy="484" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" background="light-dark(#FFFFFF,#121212)" backgroundImage="{&quot;src&quot;:&quot;https://images.unsplash.com/photo-1517816743773-6e0fd518b4a6&quot;,&quot;width&quot;:&quot;2803&quot;,&quot;height&quot;:&quot;1870&quot;,&quot;x&quot;:0,&quot;y&quot;:0}" math="0" shadow="1">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="3" style="edgeStyle=none;html=1;" parent="1" source="2" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="332" y="107" as="targetPoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="2" value="User" style="rounded=1;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+                    <mxGeometry x="272" y="3" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="6" value="Register(email, name, password" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" parent="1" vertex="1">
+                    <mxGeometry x="348" y="69" width="190" height="26" as="geometry"/>
+                </mxCell>
+                <mxCell id="8" value="Frontend(React)" style="rounded=1;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+                    <mxGeometry x="275" y="108" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="9" value="POST /api/auth/register" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" parent="1" vertex="1">
+                    <mxGeometry x="345" y="184" width="168" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="10" value="" style="endArrow=classic;html=1;" parent="1" edge="1">
+                    <mxGeometry width="50" height="50" relative="1" as="geometry">
+                        <mxPoint x="331.5" y="173" as="sourcePoint"/>
+                        <mxPoint x="332" y="224" as="targetPoint"/>
+                        <Array as="points">
+                            <mxPoint x="331.5" y="171"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="11" value="Backend (Node + Express)" style="rounded=1;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+                    <mxGeometry x="278" y="226" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="12" value="3. Validate Input&#xa;   | 4. Hash Password (bcrypt)" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" parent="1" vertex="1">
+                    <mxGeometry x="378" y="300" width="210" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="16" value="" style="endArrow=classic;html=1;" parent="1" edge="1">
+                    <mxGeometry width="50" height="50" relative="1" as="geometry">
+                        <mxPoint x="331.5" y="288" as="sourcePoint"/>
+                        <mxPoint x="332" y="346" as="targetPoint"/>
+                        <Array as="points">
+                            <mxPoint x="331.5" y="286"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="17" value="MongoDB" style="rounded=1;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+                    <mxGeometry x="278" y="344" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="19" value="" style="endArrow=classic;html=1;" parent="1" edge="1">
+                    <mxGeometry width="50" height="50" relative="1" as="geometry">
+                        <mxPoint x="337.5" y="421" as="sourcePoint"/>
+                        <mxPoint x="337.5" y="468" as="targetPoint"/>
+                        <Array as="points">
+                            <mxPoint x="337.5" y="421"/>
+                            <mxPoint x="337.5" y="401"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="20" value="5. Save User" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" parent="1" vertex="1">
+                    <mxGeometry x="358" y="421" width="113" height="30" as="geometry"/>
+                </mxCell>
+                <mxCell id="21" value="Backend" style="rounded=1;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+                    <mxGeometry x="283" y="468" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="22" value="" style="endArrow=classic;html=1;" parent="1" edge="1">
+                    <mxGeometry width="50" height="50" relative="1" as="geometry">
+                        <mxPoint x="337" y="525" as="sourcePoint"/>
+                        <mxPoint x="339" y="588" as="targetPoint"/>
+                        <Array as="points"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="23" value="Frontend" style="rounded=1;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+                    <mxGeometry x="283" y="589" width="120" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="24" value="6. Success Response" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" parent="1" vertex="1">
+                    <mxGeometry x="378" y="548" width="151" height="30" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
