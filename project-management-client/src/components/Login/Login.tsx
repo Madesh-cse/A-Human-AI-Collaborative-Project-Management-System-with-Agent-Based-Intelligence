@@ -44,6 +44,8 @@ function Login() {
              email:"",
              password:""
             });
+            // navigate to the client workspace after successful login
+            navigate("/client-workspace");
         }
         catch(err:any){
             seterror(err.response.data.message || "An error occured during login");
@@ -52,8 +54,6 @@ function Login() {
         finally{
             setloading(false);
         }
-        // navigate to the client workspace after successful login
-        navigate("/client-workspace");
     }
 
   return (

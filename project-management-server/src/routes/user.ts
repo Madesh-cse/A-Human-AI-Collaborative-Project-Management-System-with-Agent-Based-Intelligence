@@ -1,4 +1,3 @@
-const express = require('express');
 import { Router } from "express";
 const userController = require("../controller/usercontroller");
 const { body } = require("express-validator");
