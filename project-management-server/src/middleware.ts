@@ -20,6 +20,7 @@ export const verifyUser = (req:Request, res:Response, next:NextFunction) => {
       id: decoded.userId,
       email: decoded.email,
     };
+    console.log("USER", req.user);
 
     next();
   } catch (error) {

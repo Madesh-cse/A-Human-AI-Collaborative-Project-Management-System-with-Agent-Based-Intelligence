@@ -7,6 +7,7 @@ export const workSpaceController = async(req:Request, res:Response, next:NextFun
         // extract the user workspace detail in the req.body
         const {workspaceName, workspaceInitialName, workspaceLogo} = req.body;
 
+        // if the user or client does not provide the workspace name and workspaceInitialName it response with  the status 400
         if(!workspaceName || !workspaceInitialName){
           return res.status(400).json({message:"Workspace name and initials are required"})
         }
@@ -16,6 +17,7 @@ export const workSpaceController = async(req:Request, res:Response, next:NextFun
         workspaceName,
         workspaceInitialName,
         owner: req.user?.id,
+        // store the memebers of user id join in the workspace
         members:[req.user?.id],
         workspaceLogo: workspaceLogo || ""
       })
