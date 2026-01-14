@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { LongoutController } from "../controller/usercontroller";
 const userController = require("../controller/usercontroller");
 const { body } = require("express-validator");
 
@@ -36,7 +37,11 @@ router.post("/login", [
    .trim()
    .isLength({min: 6})
    .withMessage("Password is required and must be at least 6 characters long")
-], userController.Login)
+], userController.Login);
+
+// logout
+
+router.post("/logout", LongoutController)
 
 
 export default router

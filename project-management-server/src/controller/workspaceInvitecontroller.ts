@@ -42,3 +42,28 @@ export const InviteWorkspaceController = async(req:Request, res:Response, next:N
     }
     
 }
+
+// GET MY INVITES
+// Shows pending invites for logged-in user
+
+export const getMyInvites = async(req:Request, res:Response, next:NextFunction)=>{
+
+    // get the user req and validate it
+    try{
+        if(!req.user){
+            // 401 => Unauthorized user
+            return res.status(401).json({message:"Unauthorized user"})
+        }
+
+        // Handle the status of the invite
+        const invite = await InviteWorkSpace.find({
+            email: req.user.email,
+            status:"pending",
+        }).populate("workspace")
+        res.status(200).json(invite)
+    }
+    catch(err:any){
+        console.error("Get invites error:", err);
+        res.status(500).json({ message: "Failed to fetch invites" });
+    }
+}
