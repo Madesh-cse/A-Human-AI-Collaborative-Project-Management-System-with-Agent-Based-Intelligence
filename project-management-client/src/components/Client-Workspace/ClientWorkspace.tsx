@@ -4,6 +4,7 @@ import { MdMoreHoriz } from "react-icons/md";
 import Step1 from "./Step1";
 import Step2 from "./Step2";
 import Step3 from "./Step3";
+import Logout from "../Login/Logout";
 
 function ClientWorkspace() {
 
@@ -36,6 +37,9 @@ function ClientWorkspace() {
 
   return (
     <section className="client-workspace">
+        <div className="workspacre-logout">
+            <Logout/>
+        </div>
         <div className="client-workspace__container">
             <div className="client-workspace_flex-box">
                 <div className="client-workspace_sidebar">
