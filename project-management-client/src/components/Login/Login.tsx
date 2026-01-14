@@ -119,7 +119,7 @@ function Login() {
             </div>
             <div className="Existing-content">
               <p>Already using Slack?</p>
-              <NavLink to="/login">Sign in to an existing workspace</NavLink>
+              <NavLink to="/">Sign Up as a new user</NavLink>
             </div>
           </div>
            <div className="footer">
