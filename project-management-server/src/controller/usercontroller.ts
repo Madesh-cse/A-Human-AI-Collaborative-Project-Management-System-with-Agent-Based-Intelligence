@@ -75,3 +75,10 @@ exports.Login = async(req: Request, res: Response, next: NextFunction)=>{
         return res.status(500).json({message:err.message})
     }
 }
+
+// logout controller
+
+export const LongoutController = async(req:Request, res:Response, next:NextFunction)=>{
+    // 
+    return res.status(200).json({ sucess: true, message:"Logged out successfully"})
+}
