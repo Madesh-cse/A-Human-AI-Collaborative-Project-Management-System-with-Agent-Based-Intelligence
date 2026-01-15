@@ -76,6 +76,31 @@ exports.Login = async(req: Request, res: Response, next: NextFunction)=>{
     }
 }
 
+
+// update the controller
+
+export const UpdateUserController = async(req: Request, res: Response, next:NextFunction)=>{
+    try{
+        if(!req.user){
+            return res.status(401).json({message:"Unauthorized"})
+        }
+        // extract the name or owner of the workspace creater
+        const {name} = req.body;
+        const user = await User.findByIdAndUpdate(req.user.id,{
+            name,
+            avatar: req.file?.filename
+        }, {new : true})
+
+       return res.status(200).json({
+            message:"Profile Updated"
+        })
+    }
+    catch(err:any){
+        console.error(err);
+        res.status(500).json({ message: "Failed to update profile" });
+    }
+}
+
 // logout controller
 
 export const LongoutController = async(req:Request, res:Response, next:NextFunction)=>{
