@@ -2,11 +2,14 @@ import { NextFunction, Request, Response } from "express";
 import WorkSpace from "../model/workspace";
 import InviteWorkSpace from "../model/workspaceinvite";
 
+// Invite the members to the workspace 
 export const InviteWorkspaceController = async(req:Request, res:Response, next:NextFunction)=>{
     try{
         // extract the workspaceId from the params
         // the params id is same as to the router 
         const {workspaceId} = req.params;
+        console.log("PARAMS:", req.params);
+
         // extract  the invited email through the body
         const {emails} = req.body;
 
@@ -33,8 +36,7 @@ export const InviteWorkspaceController = async(req:Request, res:Response, next:N
             invitedBy:req.user?.id,
         })))
 
-        return res.status(201).json({message:"Invitation Sent", invite})
-
+        return res.status(201).json({message:"Invitation Sent", invite});
     }
     catch(err:any){
         console.error("Invite error:", err);
@@ -66,4 +68,59 @@ export const getMyInvites = async(req:Request, res:Response, next:NextFunction)=
         console.error("Get invites error:", err);
         res.status(500).json({ message: "Failed to fetch invites" });
     }
+}
+
+// accept the invites
+
+export const AcceptInviteController = async(req:Request, res:Response, next:NextFunction)=>{
+
+    try{
+        // we extract the invitation Id from the params data when the invite is send to the particular mail
+        const {inviteId} = req.params;
+
+        if(!req.user){
+          return res.status(401).json({message:"Unathuroized"})
+        }
+
+       const invite = await InviteWorkSpace.findById(inviteId);
+       if(!invite){
+         return res.status(404).json({message:"Invite not found"})
+       }
+
+       console.log("Invite ID:", inviteId);
+       console.log("Invite Found:", invite);
+
+       if(invite.email !== req.user.email ){
+         return res.status(403).json({ message: "Not allowed" });
+        }
+
+        if (invite.status !== "pending") {
+          return res.status(400).json({ message: "Invite already handled" });
+        }
+
+        // check the whether the workspace is valid for the request invite
+        const workspace = await WorkSpace.findById(invite.workspace);
+        if (!workspace) {
+          return res.status(404).json({ message: "Workspace not found" });
+        }
+
+        if(!workspace.members.includes(req.user.id)){
+          workspace.members.push(req.user.id);
+          await workspace.save();
+        }
+
+        // update the invite status
+        invite.status = "success";
+        await invite.save();
+
+        res.status(200).json({
+        message: "Invitation accepted",
+        workspace,
+       });
+    }
+    catch(err:any){
+        console.error("Accept invite error:", err);
+        res.status(500).json({ message: "Failed to accept invite" });
+    }
+
 }

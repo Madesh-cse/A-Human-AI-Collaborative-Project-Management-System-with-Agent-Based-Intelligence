@@ -1,3 +1,5 @@
+import axios from "axios";
+
 interface StepOneprops {
   workspaceName: string;
   setworkspaceName: (value: string)=> void;
@@ -7,6 +9,47 @@ interface StepOneprops {
 function Step1({ workspaceName, setworkspaceName, onNext }: StepOneprops) {
   // create a dynamic approach if the workspace state contain the input the button want to get active
   const isActive = workspaceName.length > 0;
+
+  // create a workspace with the workspace name 
+
+  const createWorkspace = async()=>{
+    // if we want to create a workspace we need to get the token or access it 
+    try{
+      const token = localStorage.getItem("userAuthToken");
+
+      if(!token){
+        alert("Please Login Again");
+        return
+      }
+
+      // get the initial name of the workspace
+       const workspaceInitialName = workspaceName
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(word => word[0].toUpperCase())
+        .join("");
+      // post the respective data to the DB
+      const response =  await axios.post("http://localhost:5000/api/workspace/create", {
+        // these are the payload data send to the server
+        workspaceName,
+        workspaceInitialName,
+        workspaceLogo:""
+
+      }, {
+        headers:{
+          Authorization: `Bearer ${token}`
+        }
+      })
+      console.log("Workspace created:", response.data);
+
+      onNext()
+    }
+    catch(err:any){
+        console.error(err);
+      alert(err.response?.data?.message || "Failed to create workspace");
+    }
+  }
 
   // state handling by updating the setworkspace_name
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -35,7 +78,7 @@ function Step1({ workspaceName, setworkspaceName, onNext }: StepOneprops) {
           <button
             disabled={!isActive}
             className={isActive ? "show-btn" : "btn"}
-            onClick={onNext}
+            onClick={createWorkspace}
           >
             Next
           </button>

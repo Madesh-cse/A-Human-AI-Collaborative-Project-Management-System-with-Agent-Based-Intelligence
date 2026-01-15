@@ -25,6 +25,10 @@ const workspaceInviteSchema = new Schema({
         enum:["pending", "success"],
         default: "pending"
     },
+     expiresAt: {
+      type: Date,
+      default: () => Date.now() + 1000 * 60 * 60 * 24, // 24h
+    },
 },{
     timestamps: true
 })
