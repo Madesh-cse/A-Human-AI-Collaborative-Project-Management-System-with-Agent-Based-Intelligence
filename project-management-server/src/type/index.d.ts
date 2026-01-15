@@ -7,6 +7,9 @@ declare global {
         id: Types.ObjectId | string;
         email?: string;
       };
+      file?:{
+        fileaname: Express.Multer.File;
+      }
     }
   }
 }
