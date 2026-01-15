@@ -1,6 +1,7 @@
 import type React from "react";
 import defaultAuthur from "../../assets/defaultAuthur.png";
 import { useEffect, useRef } from "react";
+import axios from "axios";
 
 interface step2workSpace {
   userName: string;
@@ -47,6 +48,41 @@ function Step2({
       if (profileImage) URL.revokeObjectURL(preview);
     };
   }, [profileImage, preview]);
+
+  // post the owner name and profile photo to the user
+
+  const saveProfieHandle = async()=>{
+    try{
+      const token = localStorage.getItem("userAuthToken");
+      if(!token){
+        return alert("login expired")
+      }
+
+      // create a form data that hold the profile and username
+      const formData = new FormData();
+      formData.append("name", userName);
+
+      if(profileImage){
+        formData.append("avatar", profileImage)
+      }
+
+      // create update API of the profileImage 
+
+      const response = await axios.put("http://localhost:5000/api/user/profile", formData, {
+        headers:{
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "multipart/form-data"
+        }
+      })
+
+      console.log(response.data);
+
+      onNext()
+    }
+    catch(err:any){
+
+    }
+  }
 
   return (
     <div className="client-workspace_first-content">
@@ -95,7 +131,7 @@ function Step2({
           <button
             disabled={!isActive}
             className={isActive ? "show-btn" : "btn"}
-            onClick={onNext}
+            onClick={saveProfieHandle}
           >
             Next
           </button>
