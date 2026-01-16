@@ -1,14 +1,14 @@
 import { useState, useRef } from "react";
 import Step3Model from "../Model/Step3Model";
 import type { SkipStep3Process } from "../Model/Step3Model";
-
-
+import axios from "axios";
 
 interface emailInvitationProps {
   inviteEmail: string[];
   setinviteEmail: (value: string[]) => void;
   onNext: () => void;
   onPrev: () => void;
+  workspaceId: string | null;
 }
 
 function Step3({
@@ -16,8 +16,12 @@ function Step3({
   setinviteEmail,
   onNext,
   onPrev,
+  workspaceId,
 }: emailInvitationProps) {
+  // getting the workspaceId for the params
+  // console.log(workspaceId)
 
+  // controle the model using ref
   const modelRef = useRef<SkipStep3Process>(null);
 
   // create a state variable to hold the mutiple email in a variable
@@ -64,9 +68,51 @@ function Step3({
   };
 
   // function for working model
-  const handleModelChange = ()=>{
+  const handleModelChange = () => {
     modelRef.current?.open();
-  }
+  };
+
+  // handle the API endpoints to invite a members to the workspace
+  const handleInviteAndNext = async () => {
+    try {
+      // If no members want to invite to the workspace skip this process(move to next process)
+      if (inviteEmail.length === 0) {
+        onNext();
+        return;
+      }
+
+      // get the workspaceId from the params
+      if (!workspaceId) {
+        console.error("Workspace Id not found");
+        return;
+      }
+
+      // console.log("Workspace ID:", workspaceId);
+      // console.log(
+      //   "Invite URL:",
+      //   `http://localhost:5000/api/workspace/${workspaceId}/invite`
+      // );
+
+      // get the token for  validation
+      const token = localStorage.getItem("userAuthToken");
+      const response = await axios.post(
+        `http://localhost:5000/api/workspace/${workspaceId}/invite`,
+        {
+          emails: inviteEmail,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          withCredentials: true,
+        }
+      );
+      onNext();
+    } catch (err) {
+      console.error("Invite error:", err);
+      alert("Failed to invite the members");
+    }
+  };
 
   return (
     <div className="client-workspace_first-content">
@@ -79,7 +125,7 @@ function Step3({
           </div>
           <div className="invite-textarea-wrapper">
             <textarea
-            className="email-textarea"
+              className="email-textarea"
               placeholder="name@company.com, alex@team.io"
               value={emailValues}
               onChange={handleChange}
@@ -87,7 +133,10 @@ function Step3({
             />
             {emailerrors && <p className="error-text">{emailerrors}</p>}
           </div>
-          <p className="expire">Keep in mind that invitations expire in 30 days. You can always extend that deadline.</p>
+          <p className="expire">
+            Keep in mind that invitations expire in 30 days. You can always
+            extend that deadline.
+          </p>
         </div>
         <div className="workspace-btn">
           <button className="btn" onClick={onPrev}>
@@ -96,14 +145,16 @@ function Step3({
           <button
             disabled={!isActive}
             className={isActive ? "show-btn" : "btn"}
-            onClick={onNext}
+            onClick={handleInviteAndNext}
           >
             Next
           </button>
-          <button className="step3model-btn" onClick={handleModelChange}>Skip this step</button>
+          <button className="step3model-btn" onClick={handleModelChange}>
+            Skip this step
+          </button>
         </div>
       </div>
-      <Step3Model ref={modelRef} skip={onNext}/> 
+      <Step3Model ref={modelRef} skip={onNext} />
     </div>
   );
 }

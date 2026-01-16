@@ -3,10 +3,11 @@ import axios from "axios";
 interface StepOneprops {
   workspaceName: string;
   setworkspaceName: (value: string)=> void;
+  setworkspaceId : (id: string)=> void
   onNext: () => void;
 }
 
-function Step1({ workspaceName, setworkspaceName, onNext }: StepOneprops) {
+function Step1({ workspaceName, setworkspaceName, onNext, setworkspaceId }: StepOneprops) {
   // create a dynamic approach if the workspace state contain the input the button want to get active
   const isActive = workspaceName.length > 0;
 
@@ -41,6 +42,8 @@ function Step1({ workspaceName, setworkspaceName, onNext }: StepOneprops) {
           Authorization: `Bearer ${token}`
         }
       })
+      setworkspaceId(response.data.workspace._id);
+      console.log(setworkspaceId);
       console.log("Workspace created:", response.data);
 
       onNext()
