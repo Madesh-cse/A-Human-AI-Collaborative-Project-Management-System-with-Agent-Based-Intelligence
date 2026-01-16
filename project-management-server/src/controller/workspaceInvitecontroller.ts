@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import WorkSpace from "../model/workspace";
 import InviteWorkSpace from "../model/workspaceinvite";
+import { sendInviteEmails } from "../util/sendinviteEmails";
 
 // Invite the members to the workspace 
 export const InviteWorkspaceController = async(req:Request, res:Response, next:NextFunction)=>{
@@ -20,7 +21,7 @@ export const InviteWorkspaceController = async(req:Request, res:Response, next:N
         // get the workspace id from the workspace schema 
         const workspace = await WorkSpace.findById(workspaceId);
         console.log("workspaceId:", req.params.workspaceId);
-        if(!workspaceId){
+        if(!workspace){
             return res.status(404).json({message:"Workspace not found"})
         }
 
@@ -34,7 +35,18 @@ export const InviteWorkspaceController = async(req:Request, res:Response, next:N
             email,
             workspace: workspaceId,
             invitedBy:req.user?.id,
-        })))
+        })));
+
+        if(!req.user || !req.user.name){
+            return res.status(401).json({ message: "Unauthorized" });
+        }
+
+        const inviterName = req.user.name;
+        await sendInviteEmails({
+            to: emails,
+            workspaceName: workspace.workspaceName,
+            inviterName
+        })
 
         return res.status(201).json({message:"Invitation Sent", invite});
     }

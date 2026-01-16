@@ -1,8 +1,9 @@
 import { NextFunction, Request, Response } from "express";
+import User from "./model/user";
 
 const jwt = require("jsonwebtoken");
 
-export const verifyUser = (req:Request, res:Response, next:NextFunction) => {
+export const verifyUser = async(req:Request, res:Response, next:NextFunction) => {
   const authHeader = req.headers.authorization;
   console.log("AUTH HEADER:", authHeader);
 
@@ -11,14 +12,24 @@ export const verifyUser = (req:Request, res:Response, next:NextFunction) => {
   }
 
   const token = authHeader.split(" ")[1];
-  
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const decoded = jwt.verify(token, process.env.JWT_SECRET) as {
+      userId: string;
+      email: string;
+    };
+
+    const user = await User.findById(decoded.userId).select("_id email name");
+
+    if (!user) {
+      return res.status(401).json({ message: "User not found" });
+    }
+
 
     req.user = {
-      id: decoded.userId,
-      email: decoded.email,
+      id: user._id,
+      email: user.email,
+      name: user.name
     };
     console.log("USER", req.user);
 
