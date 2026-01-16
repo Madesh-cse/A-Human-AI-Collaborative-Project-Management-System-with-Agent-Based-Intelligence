@@ -1,79 +1,128 @@
-import { useState } from "react"
+import { useState } from "react";
 import { BiHomeAlt2 } from "react-icons/bi";
 import { MdMoreHoriz } from "react-icons/md";
 import Step1 from "./Step1";
 import Step2 from "./Step2";
 import Step3 from "./Step3";
+import Step4 from "./Step4";
 import Logout from "../Login/Logout";
 
 function ClientWorkspace() {
+  const [userName, setuserName] = useState<string>("");
+  // create a state variable for handle the profile image
+  const [profileImage, setprofileImage] = useState<File | null>(null);
+  // create a state variable to update the next step
+  const [step, setstep] = useState<number>(1);
+  // create a state variable for the workspace name
+  const [workspace_name, setworkspace_name] = useState("");
 
-    const[userName,setuserName] = useState<string>("");
-    // create a state variable for handle the profile image
-    const [profileImage,setprofileImage] = useState<File | null>(null)
-    // create a state variable to update the next step
-    const [step, setstep] = useState<number>(1)
-    // create a state variable for the workspace name
-    const[workspace_name, setworkspace_name] = useState("");
+  // create a state for handling the email invitation
+  const [emailInvite, setemailInvite] = useState<string[]>([]);
 
-    // create a state for handling the email invitation
-    const[emailInvite, setemailInvite] = useState<string[]>([])
+  // create a state for handling the workspaceId
+  const [workspaceId, setworkspaceId] = useState<string | null>(null);
 
-    // create a dynamic approach if the workspace state contain the input the button want to get active
-    const isActive = workspace_name.length > 0;
+  // create a dynamic approach if the workspace state contain the input the button want to get active
+  const isActive = workspace_name.length > 0;
 
-    // make a dynamic navigation 
-    const isdisabledHome = true;
+  // make a dynamic navigation
+  const isdisabledHome = true;
 
-    // getting the logic for the title of the work space
-    const getInitialValue = (text:string): string=>{
-        return text.trim().split(/\s+/).filter(Boolean).slice(0,2).map(word=>word[0].toUpperCase()).join("")
-    }
+  // getting the logic for the title of the work space
+  const getInitialValue = (text: string): string => {
+    return text
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((word) => word[0].toUpperCase())
+      .join("");
+  };
 
-    // nextstep function help to move to all the component and previous component
+  // nextstep function help to move to all the component and previous component
   const nextStep = () => setstep((prev) => Math.min(prev + 1, 4));
   const prevStep = () => setstep((prev) => Math.max(prev - 1, 1));
 
-
   return (
     <section className="client-workspace">
-        <div className="workspacre-logout">
-            <Logout/>
-        </div>
-        <div className="client-workspace__container">
-            <div className="client-workspace_flex-box">
-                <div className="client-workspace_sidebar">
-                    {isActive && (
-                        <div className="Workspace_Initial_value">
-                           {getInitialValue(workspace_name)}
-                        </div>
-                    )}
-                    <div className="sidebar-navigation">
-                        <div  className={`Home-navigation ${isdisabledHome ? "disabled" : ""}`}><BiHomeAlt2/></div>
-                        <p>Home</p>
-                        <div className={`more-navigation ${isdisabledHome ? "disabled": ""}`}><MdMoreHoriz/></div>
-                        <p>More</p>
-                    </div>
-                </div>
-                <div className="client-workspace_title-content">
-                    <h3>{workspace_name}</h3>
-                </div>
-                <div className="client-workspace_main-content">
-                    <p className="step-to-work">Step {step} of 4</p>
-                    {step === 1 &&(
-                        <Step1 workspaceName={workspace_name} setworkspaceName={setworkspace_name} onNext={nextStep}/>
-                    )}
-                    {step === 2 &&(
-                        <Step2 userName={userName} setuserName={setuserName} profileImage={profileImage} setprofileImage={setprofileImage} onNext={nextStep} onPrev={prevStep}/>
-                    )}
-                    {step === 3 && (
-                        <Step3 inviteEmail={emailInvite} setinviteEmail={setemailInvite} onNext={nextStep} onPrev={prevStep}/>
-                    )}
-                </div>
+      <div className="workspacre-logout">
+        <Logout />
+      </div>
+      <div className="client-workspace__container">
+        <div className="client-workspace_flex-box">
+          <div className="client-workspace_sidebar">
+            {isActive && (
+              <div className="Workspace_Initial_value">
+                {getInitialValue(workspace_name)}
+              </div>
+            )}
+            <div className="sidebar-navigation">
+              <div
+                className={`Home-navigation ${
+                  isdisabledHome ? "disabled" : ""
+                }`}
+              >
+                <BiHomeAlt2 />
+              </div>
+              <p>Home</p>
+              <div
+                className={`more-navigation ${
+                  isdisabledHome ? "disabled" : ""
+                }`}
+              >
+                <MdMoreHoriz />
+              </div>
+              <p>More</p>
             </div>
+          </div>
+          <div className="client-workspace_title-content">
+            <h3>{workspace_name}</h3>
+          </div>
+          <div className="client-workspace_main-content">
+            <p className="step-to-work">Step {step} of 4</p>
+            {step === 1 && (
+              <Step1
+                workspaceName={workspace_name}
+                setworkspaceName={setworkspace_name}
+                onNext={nextStep}
+                setworkspaceId={setworkspaceId}
+              />
+            )}
+            {step === 2 && (
+              <Step2
+                userName={userName}
+                setuserName={setuserName}
+                profileImage={profileImage}
+                setprofileImage={setprofileImage}
+                onNext={nextStep}
+                onPrev={prevStep}
+              />
+            )}
+            {step === 3 && (
+              <Step3
+                inviteEmail={emailInvite}
+                setinviteEmail={setemailInvite}
+                onNext={nextStep}
+                onPrev={prevStep}
+                workspaceId={workspaceId}
+              />
+            )}
+            {step === 4 && (
+              <Step4
+                workspaceName={workspace_name}
+                onFinish={() => {
+                  // redirect to workspace dashboard
+                  // example:
+                  // navigate(`/workspace/${workspaceId}`);
+                  console.log("Workspace onboarding completed");
+                }}
+              />
+            )}
+          </div>
         </div>
+      </div>
     </section>
-  )
+  );
 }
 
-export default ClientWorkspace
+export default ClientWorkspace;
