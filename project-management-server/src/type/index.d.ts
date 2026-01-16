@@ -6,6 +6,7 @@ declare global {
       user?: {
         id: Types.ObjectId | string;
         email?: string;
+        name?: string;
       };
       file?:{
         fileaname: Express.Multer.File;
