@@ -1,0 +1,145 @@
+.step4-container {
+  display: flex;
+  .client-workspace_first-content {
+    width: 60%;
+    height: 100vh;
+    // border: 1px solid #fff;
+    p {
+      color: #c0c0c0;
+    }
+    .client-workspace_main_content_title {
+      .step4-accordion-content {
+        .step4-accordion {
+          max-width: 600px;
+          margin: 1rem auto;
+          border-radius: 12px;
+          overflow: hidden;
+
+          .accordion-item {
+            border-bottom: 1px solid #c0c0c088;
+
+            .accordion-header {
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              padding: 15px 1.25rem;
+              margin-top: 10px;
+              cursor: pointer;
+              font-weight: 600;
+              transition: background 0.2s ease;
+
+              &.active {
+                color: #611f69;
+
+                svg {
+                  color: #fff;
+                }
+              }
+
+              h4 {
+                color: #b9babd;
+                margin: 0;
+                font-size: 1rem;
+                font-family: sans-serif;
+              }
+
+              svg {
+                font-size: 1.25rem;
+                color: #b9babd;
+              }
+            }
+
+            .accordion-content {
+              padding: 0.75rem 1.25rem;
+              font-size: 0.9rem;
+              color: #333;
+            }
+          }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+          .step4-accordion {
+            width: 90%;
+          }
+        }
+      }
+      .decoration-container {
+        min-width: 180px;
+        max-width: 403px;
+        container-type: inline-size;
+        // border: 1px solid #fff;
+        margin: 1.5rem auto;
+        .decoration-content {
+          min-width: 332px;
+          padding: 16px;
+          background-color: rgba(95, 37, 101, 1);
+          border-radius: 20px;
+          height: fit-content;
+          .decoration-flex {
+            display: flex;
+            .decoration-description {
+              margin-left: 20px;
+              box-sizing: inherit;
+              font-family: sans-serif;
+              h3 {
+                font-size: 18px;
+                margin-top: 4px;
+                line-height: 1;
+                color: #fff;
+              }
+              .decoration-discount {
+                font-size: 15px;
+                font-weight: 400;
+                color: rgb(216, 186, 225, 1);
+                margin-top: -10px;
+
+                span {
+                  font-size: 18px;
+                  color: rgb(216, 186, 225, 1);
+                }
+                .wrong-price {
+                  color: rgb(154, 155, 158, 1);
+                  text-decoration: line-through;
+                  font-weight: 600;
+                  padding-left: 5px;
+                  padding-right: 10px;
+                  font-family: sans-serif;
+                }
+              }
+            }
+          }
+          .start-business-btn {
+            display: inline-block;
+            width: 340px;
+            height: 36px;
+            line-height: 36px; // vertically center the text
+            padding: 0 12px 5px;
+            font-size: 15px;
+            margin-top: 10px;
+            margin-left: 10px;
+            border: none;
+            outline: none;
+            font-weight: 600;
+            color: #ffffff;
+            background-color: #00553d;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.15s ease;
+
+            &:hover {
+              background-color: darken(#00553d, 10%);
+              transform: translateY(-1px);
+            }
+
+            &:active {
+              transform: translateY(0);
+            }
+          }
+        }
+      }
+    }
+  }
+}
