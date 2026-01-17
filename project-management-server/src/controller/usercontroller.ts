@@ -107,3 +107,11 @@ export const LongoutController = async(req:Request, res:Response, next:NextFunct
     // 
     return res.status(200).json({ sucess: true, message:"Logged out successfully"})
 }
+
+//The flow works like this:
+
+//User logs in → receives both access token and refresh token
+//User makes API requests → sends access token with each request
+//Access token expires → client uses refresh token to get a new access token
+//Server validates refresh token → issues new access token (and sometimes a new refresh token)
+//Repeat the cycle
