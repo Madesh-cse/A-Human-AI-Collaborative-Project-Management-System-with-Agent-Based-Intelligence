@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BiHomeAlt2 } from "react-icons/bi";
 import { MdMoreHoriz } from "react-icons/md";
 import Step1 from "./Step1";
@@ -12,15 +12,35 @@ function ClientWorkspace() {
   // create a state variable for handle the profile image
   const [profileImage, setprofileImage] = useState<File | null>(null);
   // create a state variable to update the next step
-  const [step, setstep] = useState<number>(1);
+  const [step, setstep] = useState<number>(() => {
+    const savedStep = localStorage.getItem("workSpaceStep");
+    return savedStep ? Number(savedStep) : 1;
+  });
+
+  useEffect(() => {
+    localStorage.setItem("workSpaceStep", step.toString());
+  }, [step]);
+
   // create a state variable for the workspace name
-  const [workspace_name, setworkspace_name] = useState("");
+  const [workspace_name, setworkspace_name] = useState(() => {
+    return localStorage.getItem("workspaceName") || "";
+  });
+
+  useEffect(() => {
+    localStorage.setItem("workspaceName", workspace_name);
+  }, [workspace_name]);
 
   // create a state for handling the email invitation
   const [emailInvite, setemailInvite] = useState<string[]>([]);
 
   // create a state for handling the workspaceId
-  const [workspaceId, setworkspaceId] = useState<string | null>(null);
+  const [workspaceId, setworkspaceId] = useState<string | null>(() => {
+    return localStorage.getItem("workspaceId") || "";
+  });
+
+  useEffect(() => {
+    if (workspaceId) localStorage.setItem("workspaceId", workspaceId);
+  }, [workspaceId]);
 
   // create a dynamic approach if the workspace state contain the input the button want to get active
   const isActive = workspace_name.length > 0;
@@ -40,14 +60,24 @@ function ClientWorkspace() {
   };
 
   // nextstep function help to move to all the component and previous component
-  const nextStep = () => setstep((prev) => Math.min(prev + 1, 4));
-  const prevStep = () => setstep((prev) => Math.max(prev - 1, 1));
+  const nextStep = () => {
+    setstep((prev) => {
+      const newStep = Math.min(prev + 1, 4);
+      localStorage.setItem("workSpaceStep", newStep.toString());
+      return newStep;
+    });
+  };
+
+  const prevStep = () => {
+    setstep((prev) => {
+      const newStep = Math.max(prev - 1, 1);
+      localStorage.setItem("workSpaceStep", newStep.toString());
+      return newStep;
+    });
+  };
 
   return (
     <section className="client-workspace">
-      <div className="workspacre-logout">
-        <Logout />
-      </div>
       <div className="client-workspace__container">
         <div className="client-workspace_flex-box">
           <div className="client-workspace_sidebar">
@@ -74,6 +104,9 @@ function ClientWorkspace() {
               </div>
               <p>More</p>
             </div>
+            <div className="workspacre-logout">
+                <Logout />
+              </div>
           </div>
           <div className="client-workspace_title-content">
             <h3>{workspace_name}</h3>
@@ -111,8 +144,9 @@ function ClientWorkspace() {
               <Step4
                 workspaceName={workspace_name}
                 onFinish={() => {
-                  // redirect to workspace dashboard
-                  // example:
+                  localStorage.removeItem("workSpaceStep");
+                  localStorage.removeItem("workspaceName");
+                  localStorage.removeItem("workspaceId");
                   // navigate(`/workspace/${workspaceId}`);
                   console.log("Workspace onboarding completed");
                 }}
