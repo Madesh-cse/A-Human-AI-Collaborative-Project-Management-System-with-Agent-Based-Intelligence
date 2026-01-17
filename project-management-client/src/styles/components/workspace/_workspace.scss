@@ -103,6 +103,41 @@ body {
             pointer-events: none;
           }
         }
+         .logout-button {
+            position: absolute;
+            margin-top: auto; // pushes logout to bottom of sidebar
+            padding: 16px;
+            width: 100%;
+            bottom: 20px;
+
+            button {
+              width: 100%;
+              padding: 10px 12px;
+              background-color: transparent;
+              border: 1px solid rgba(255, 255, 255, 0.25);
+              border-radius: 8px;
+              color: #f8f8f8;
+              font-size: 14px;
+              font-weight: 500;
+              text-align: center;
+              margin-left: -10px;
+
+              cursor: pointer;
+              outline: none;
+
+              transition: background-color 0.2s ease, border-color 0.2s ease,
+                transform 0.15s ease;
+
+              &:hover {
+                background-color: rgba(255, 255, 255, 0.08);
+                border-color: rgba(255, 255, 255, 0.5);
+              }
+
+              &:active {
+                transform: scale(0.98);
+              }
+            }
+          }
       }
 
       .client-workspace_title-content {
@@ -284,14 +319,14 @@ body {
                   outline: none;
                 }
               }
-              .error-text{
-                color:red;
+              .error-text {
+                color: red;
                 font-weight: 500;
                 font-family: sans-serif;
               }
             }
-            .expire{
-              color:#888;
+            .expire {
+              color: #888;
               margin-bottom: 20px;
             }
           }
@@ -316,11 +351,11 @@ body {
               border: 1px solid #4a154b;
               cursor: pointer;
             }
-            .step3model-btn{
-              border:none;
+            .step3model-btn {
+              border: none;
               outline: none;
               background: none;
-              color:#888;
+              color: #888;
               text-decoration: underline;
               font-size: 17px;
               cursor: pointer;
