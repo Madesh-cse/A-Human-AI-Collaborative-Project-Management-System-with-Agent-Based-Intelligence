@@ -138,6 +138,7 @@ export const RefreshToken = async(req: Request, res: Response, next: NextFunctio
         res.cookie('refreshToken', newRefreshToken, {
             httpOnly: true,
             sameSite: 'strict',
+            secure: process.env.NODE_ENV === "production",
             maxAge: 7 * 24 * 60 * 60 * 1000
         });
          res.status(200).json({
@@ -199,6 +200,7 @@ export const LongoutController = async(req:Request, res:Response, next:NextFunct
         
         res.clearCookie('refreshToken', {
             httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
             sameSite: 'strict'
         });
         
@@ -208,6 +210,7 @@ export const LongoutController = async(req:Request, res:Response, next:NextFunct
         
     }
     catch(err: any) {
+        res.clearCookie("refreshToken");
         return res.status(500).json({message: err.message});
     }
 }
