@@ -13,6 +13,9 @@
 @use "../components/workspace/workspace";
 @use "../components/workspace/step4";
 
+// NOTIFICATION STYLES HERE
+@use "../components/notification/notification";
+
 // REGISTER MODEL COMPONENT STYLES HERE
 @use "../components/Model/registerModel";
 @use "../components/Model/step3Model";

@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { FetchInvites } from "../Invitation/Invite";
 import { BiHomeAlt2 } from "react-icons/bi";
 import { MdMoreHoriz } from "react-icons/md";
 import Step1 from "./Step1";
@@ -6,8 +8,11 @@ import Step2 from "./Step2";
 import Step3 from "./Step3";
 import Step4 from "./Step4";
 import Logout from "../Login/Logout";
+import { IoNotificationsOutline } from "react-icons/io5";
 
 function ClientWorkspace() {
+  const navigate = useNavigate();
+  const [initialCount, setinitialCount] = useState<number>(0);
   const [userName, setuserName] = useState<string>("");
   // create a state variable for handle the profile image
   const [profileImage, setprofileImage] = useState<File | null>(null);
@@ -59,6 +64,20 @@ function ClientWorkspace() {
       .join("");
   };
 
+  // handle the count of invitation
+  useEffect(() => {
+    const loadInvites = async () => {
+      try {
+        const invites = await FetchInvites();
+        setinitialCount(invites.length);
+      } catch (err) {
+        console.error("Failed to fetch invites");
+      }
+    };
+
+    loadInvites();
+  }, []);
+
   // nextstep function help to move to all the component and previous component
   const nextStep = () => {
     setstep((prev) => {
@@ -95,6 +114,18 @@ function ClientWorkspace() {
                 <BiHomeAlt2 />
               </div>
               <p>Home</p>
+              {/* Notification */}
+              <div
+                className="notification-navigation"
+                onClick={() => navigate("/notification")}
+              >
+                <IoNotificationsOutline />
+
+                {initialCount > 0 && (
+                  <span className="notification-badge">{initialCount}</span>
+                )}
+              </div>
+              <p>Notifications</p>
               <div
                 className={`more-navigation ${
                   isdisabledHome ? "disabled" : ""
@@ -105,8 +136,8 @@ function ClientWorkspace() {
               <p>More</p>
             </div>
             <div className="workspacre-logout">
-                <Logout />
-              </div>
+              <Logout />
+            </div>
           </div>
           <div className="client-workspace_title-content">
             <h3>{workspace_name}</h3>
