@@ -31,12 +31,14 @@ function Login() {
         setloading(true);
         try{
             // send a post request to the server for authentication
-            const response = await axios.post("http://localhost:5000/api/user/login", authuserData);
-            const {token , user} = response.data;
+            const response = await axios.post("http://localhost:5000/api/user/login", authuserData, {
+              withCredentials: true
+            });
+            const {accessToken , user} = response.data;
             console.log("Login successful", response.data);
 
             // store the token in the local storage for session management
-            localStorage.setItem("userAuthToken", token);
+            localStorage.setItem("userAuthToken", accessToken);
 
             // option to store the user data in the local storage
             localStorage.setItem("userDetails", JSON.stringify(user));
@@ -79,11 +81,11 @@ function Login() {
             <form action="" onSubmit={handleAuthSubmit}>
               <div className="Email">
                 <input type="email" name="email" value={authuserData.email}  placeholder="name@work-email.com" onChange={handleChange} autoComplete="off"  />
-                {error && <p className="error-text">{"Email is Wrong"}</p>}
+                {error && <p className="error-text">{error}</p>}
               </div>
               <div className="Email">
                 <input type="password" name="password" value={authuserData.password} placeholder="password" onChange={handleChange} />
-                {error && <p className="error-text">{"password is wrong"}</p>}
+                {error && <p className="error-text">{error}</p>}
               </div>
               <button type="submit" disabled={loading}>{loading ? "Loading...": "Login"}</button>
             </form>
