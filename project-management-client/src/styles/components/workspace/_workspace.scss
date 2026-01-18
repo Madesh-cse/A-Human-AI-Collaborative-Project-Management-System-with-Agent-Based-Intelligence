@@ -81,20 +81,42 @@ body {
             text-align: center;
           }
           .notification-navigation {
+            height: 36px;
+            width: 36px;
+            min-width: 36px;
+            font-size: 16px;
+            line-height: 36px;
+            white-space: nowrap;
+            background-color: rgba(239, 225, 245, 0.25);
+            color: rgba(248, 248, 248, 1);
+            border-radius: 8px;
+            font-size: 18px;
+            font-family: sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
             position: relative;
-            cursor: pointer;
+
+            p{
+              text-align: center;
+            }
           }
 
           .notification-badge {
             position: absolute;
-            top: -6px;
-            right: -6px;
-            background: red;
+            width: 20px;
+            height: 20px;
+            background-color: #e01e5a;
+            border: 1px solid #fff;
+            top: 0px;
+            right:-10px;
             color: white;
-            font-size: 11px;
+            font-size: 10px;
             font-weight: bold;
-            padding: 2px 6px;
             border-radius: 50%;
+            display: flex;
+            text-align: center;
+            align-items: center;
           }
 
           .more-navigation {
