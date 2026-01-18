@@ -80,6 +80,23 @@ body {
             font-family: sans-serif;
             text-align: center;
           }
+          .notification-navigation {
+            position: relative;
+            cursor: pointer;
+          }
+
+          .notification-badge {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: red;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 50%;
+          }
+
           .more-navigation {
             height: 36px;
             width: 36px;
@@ -103,41 +120,43 @@ body {
             pointer-events: none;
           }
         }
-         .logout-button {
-            position: absolute;
-            margin-top: auto; // pushes logout to bottom of sidebar
-            padding: 16px;
+        .logout-button {
+          position: absolute;
+          margin-top: auto; // pushes logout to bottom of sidebar
+          padding: 16px;
+          width: 100%;
+          bottom: 20px;
+
+          button {
             width: 100%;
-            bottom: 20px;
+            padding: 10px 12px;
+            background-color: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 8px;
+            color: #f8f8f8;
+            font-size: 14px;
+            font-weight: 500;
+            text-align: center;
+            margin-left: -10px;
 
-            button {
-              width: 100%;
-              padding: 10px 12px;
-              background-color: transparent;
-              border: 1px solid rgba(255, 255, 255, 0.25);
-              border-radius: 8px;
-              color: #f8f8f8;
-              font-size: 14px;
-              font-weight: 500;
-              text-align: center;
-              margin-left: -10px;
+            cursor: pointer;
+            outline: none;
 
-              cursor: pointer;
-              outline: none;
+            transition:
+              background-color 0.2s ease,
+              border-color 0.2s ease,
+              transform 0.15s ease;
 
-              transition: background-color 0.2s ease, border-color 0.2s ease,
-                transform 0.15s ease;
+            &:hover {
+              background-color: rgba(255, 255, 255, 0.08);
+              border-color: rgba(255, 255, 255, 0.5);
+            }
 
-              &:hover {
-                background-color: rgba(255, 255, 255, 0.08);
-                border-color: rgba(255, 255, 255, 0.5);
-              }
-
-              &:active {
-                transform: scale(0.98);
-              }
+            &:active {
+              transform: scale(0.98);
             }
           }
+        }
       }
 
       .client-workspace_title-content {
@@ -201,7 +220,9 @@ body {
               padding: 4px 12px;
               font-size: 15px;
               line-height: normal;
-              transition: border 80ms ease-out, box-shadow 80ms ease-out;
+              transition:
+                border 80ms ease-out,
+                box-shadow 80ms ease-out;
 
               &:focus {
                 border-color: #665dfe;
@@ -280,7 +301,9 @@ body {
                 padding: 6px 16px;
                 border-radius: 6px;
                 cursor: pointer;
-                transition: background 0.2s ease, transform 0.1s ease;
+                transition:
+                  background 0.2s ease,
+                  transform 0.1s ease;
 
                 &:hover {
                   background: #4a154b;
@@ -311,7 +334,9 @@ body {
                 padding: 4px 12px;
                 font-size: 15px;
                 line-height: normal;
-                transition: border 80ms ease-out, box-shadow 80ms ease-out;
+                transition:
+                  border 80ms ease-out,
+                  box-shadow 80ms ease-out;
 
                 &:focus {
                   border-color: #665dfe;
