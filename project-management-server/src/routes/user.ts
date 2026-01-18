@@ -42,6 +42,9 @@ router.post("/login", [
    .withMessage("Password is required and must be at least 6 characters long")
 ], userController.Login);
 
+// refresh Token
+router.post("/refresh", userController.RefreshToken )
+
 // update the user 
 
 router.put("/profile", verifyUser, upload.single('avatar'), UpdateUserController  )

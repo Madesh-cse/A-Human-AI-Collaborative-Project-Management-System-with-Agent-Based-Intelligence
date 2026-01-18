@@ -17,7 +17,10 @@ const UserSchema = new Schema({
     },
     avatar:{
         type: String,
-        required: true
+        default:""
+    },
+    refreshToken:{
+        type:String
     }
 }, {
     timestamps: true
