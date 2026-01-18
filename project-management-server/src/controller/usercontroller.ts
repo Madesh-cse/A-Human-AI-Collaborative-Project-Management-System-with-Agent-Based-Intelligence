@@ -3,10 +3,11 @@ import User from "../model/user";
 import { hash } from "bcrypt";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken"
+import { ref } from "node:process";
 
 // user sign up controller logic here
 
-exports.Signup = async(req: Request, res: Response, next: NextFunction) => {
+exports.Signup = async(req: Request, res: Response, next: NextFunction)=>{
 
     // extract name,email,password from req.body;
     const {name , email, password} = req.body;
@@ -53,16 +54,34 @@ exports.Login = async(req: Request, res: Response, next: NextFunction)=>{
             })
         }
         // JWT Token generation can be done here for authentication purpose for session management
-        const token = jwt.sign({
+        const accesstoken = jwt.sign({
             // provide a token payload for the user credentials
             userId: user._id,
             email: user.email
-        }, process.env.JWT_SECRET as string, {expiresIn:"2d"});
+        }, process.env.JWT_SECRET as string, {expiresIn:"15m"});
+
+        // refresh Token
+        const refreshToken = jwt.sign({
+            userId: user._id,
+            email: user.email
+        }, process.env.JWT_REFRESH_SECRET as string, {expiresIn:"7d"});
+
+        user.refreshToken = refreshToken;
+        await user.save();
+
+        // create a Http cookies for refresh token
+        // prevent the javascript access
+        // Define a access in millisecond of 7 days
+        res.cookie('refreshToken', refreshToken,{
+            httpOnly: true,
+            sameSite:'strict',
+            maxAge: 7 * 24 * 60 * 60 * 1000
+        })
 
         // return the success response with the token
         res.status(200).json({
             message:"Login successful",
-            token: token,
+            accessToken: accesstoken,
             user:{
                 id: user._id,
                 name: user.name,
@@ -73,6 +92,62 @@ exports.Login = async(req: Request, res: Response, next: NextFunction)=>{
     catch(err:any){
         // 500 indicate the server error
         return res.status(500).json({message:err.message})
+    }
+}
+
+// Refresh token controller 
+// verfiy the refresh token
+// find the user and verify the refresh token match
+// generate new acess token
+//  rotate refresh token (more secure)
+// update the refresh token
+// Set new refresh token cookie
+
+export const RefreshToken = async(req: Request, res: Response, next: NextFunction)=>{
+    try{
+        const refreshToken = req.cookies.refreshToken;
+
+        if(!refreshToken){
+            return res.status(401).json({
+                message: "Refresh token not found"
+            });
+        }
+
+        const decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET as string) as {userId : string, email: string};
+        const user = await User.findById(decoded.userId);
+        if(!user || user.refreshToken !== refreshToken){
+            return res.status(403).json({
+                message: "Invalid refresh token"
+            });
+        }
+
+        const newAccessToken = jwt.sign({
+            userId: user._id,
+            email: user.email
+        }, process.env.JWT_SECRET as string, {expiresIn:"15m"});
+        
+        // Optionally rotate refresh token (more secure)
+        const newRefreshToken = jwt.sign({
+            userId: user._id,
+            email: user.email
+        }, process.env.JWT_REFRESH_SECRET as string, {expiresIn:"7d"});
+
+        user.refreshToken = newRefreshToken;
+        await user.save();
+
+        res.cookie('refreshToken', newRefreshToken, {
+            httpOnly: true,
+            sameSite: 'strict',
+            maxAge: 7 * 24 * 60 * 60 * 1000
+        });
+         res.status(200).json({
+            accessToken: newAccessToken
+        });
+    }
+    catch(err:any){
+        return res.status(403).json({
+            message: "Invalid or expired refresh token"
+        });
     }
 }
 
@@ -102,10 +177,39 @@ export const UpdateUserController = async(req: Request, res: Response, next:Next
 }
 
 // logout controller
+// Remove refresh token from database
+// Clear the cookie
 
 export const LongoutController = async(req:Request, res:Response, next:NextFunction)=>{
     // 
-    return res.status(200).json({ sucess: true, message:"Logged out successfully"})
+     try {
+        const refreshToken = req.cookies.refreshToken;
+        
+        if(refreshToken){
+           
+            const decoded = jwt.verify(
+                refreshToken, 
+                process.env.JWT_REFRESH_SECRET as string
+            ) as {userId: string};
+            
+            await User.findByIdAndUpdate(decoded.userId, {
+                refreshToken: null
+            });
+        }
+        
+        res.clearCookie('refreshToken', {
+            httpOnly: true,
+            sameSite: 'strict'
+        });
+        
+        res.status(200).json({
+            message: "Logged out successfully"
+        });
+        
+    }
+    catch(err: any) {
+        return res.status(500).json({message: err.message});
+    }
 }
 
 //The flow works like this:

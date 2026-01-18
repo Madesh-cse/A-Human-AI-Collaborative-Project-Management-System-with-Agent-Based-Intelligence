@@ -73,7 +73,7 @@ export const getMyInvites = async(req:Request, res:Response, next:NextFunction)=
         const invite = await InviteWorkSpace.find({
             email: req.user.email,
             status:"pending",
-        }).populate("workspace")
+        }).populate("workspace","workspaceName workspaceInitialName");
         res.status(200).json(invite)
     }
     catch(err:any){
