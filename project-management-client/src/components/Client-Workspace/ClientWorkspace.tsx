@@ -177,7 +177,6 @@ function ClientWorkspace() {
                 onFinish={() => {
                   localStorage.removeItem("workSpaceStep");
                   localStorage.removeItem("workspaceName");
-                  localStorage.removeItem("workspaceId");
                   // navigate(`/workspace/${workspaceId}`);
                   console.log("Workspace onboarding completed");
                 }}
