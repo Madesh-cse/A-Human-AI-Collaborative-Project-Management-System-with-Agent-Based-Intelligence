@@ -6,6 +6,7 @@ import { MdAddHomeWork } from "react-icons/md";
 import { TbMessages } from "react-icons/tb";
 import { LuFiles } from "react-icons/lu";
 import { MdMoreHoriz } from "react-icons/md";
+import { IoSettingsOutline } from "react-icons/io5";
 
 interface WorkspaceInitialName {
   _id: string;
@@ -137,6 +138,13 @@ function Sidebar() {
             </div>
           </div>
         ))}
+        <hr className="line" />
+         <div className="sidebar-item">
+            <div className="sidebar-icon"><IoSettingsOutline/></div>
+            <div className="content">
+              <p>Admin</p>
+            </div>
+          </div>
       </div>
     </div>
   );
