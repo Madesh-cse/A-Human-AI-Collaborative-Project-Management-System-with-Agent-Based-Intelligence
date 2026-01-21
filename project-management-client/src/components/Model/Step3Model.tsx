@@ -12,7 +12,7 @@ interface SkipBTN{
 
 
 //forwardRef is used to pass ref from parent component to child component
-const Step3Model = forwardRef<SkipStep3Process, SkipBTN>((_, ref) => {
+const Step3Model = forwardRef<SkipStep3Process, SkipBTN>(({skip}, ref) => {
   // useRef is used to update the element directly withot re-rendering the component other parts of the component
   const modelRef = useRef<HTMLDivElement>(null);
 
@@ -29,6 +29,10 @@ const Step3Model = forwardRef<SkipStep3Process, SkipBTN>((_, ref) => {
     modelRef.current?.classList.remove("show");
   };
 
+  const handleSkipProcess = ()=>{
+    skip()
+  }
+
   return (
     <div ref={modelRef} className="step3-skip-modal">
       <div className="skip-3-modal-box">
@@ -42,7 +46,7 @@ const Step3Model = forwardRef<SkipStep3Process, SkipBTN>((_, ref) => {
           <button className="skip-3-btn" onClick={handleModelClose}>
             Cancel
           </button>
-          <button className="skip-3-btn-link" onClick={handleModelClose}>
+          <button className="skip-3-btn-link" onClick={handleSkipProcess} >
             Skip  step
           </button>
         </div>

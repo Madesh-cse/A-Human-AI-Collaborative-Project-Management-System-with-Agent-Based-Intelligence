@@ -2,6 +2,7 @@ import { MdArrowForward } from "react-icons/md";
 import Step4Accordion from "../../Accordion/WelcomeWorkspace";
 import { RiSparklingFill } from "react-icons/ri";
 import demo from '../../assets/demo.mp4'
+import { useNavigate } from "react-router-dom";
 
 interface Step4Props {
   workspaceName: string;
@@ -9,6 +10,21 @@ interface Step4Props {
 }
 
 function Step4({ onFinish }: Step4Props) {
+  const navigate = useNavigate()
+  const handleProcessCreation = ()=>{
+    const workspaceId = localStorage.getItem("workspaceId");
+
+    if(!workspaceId){
+      console.error("Workspace ID not found");
+      return;
+    }
+
+    onFinish()
+
+    navigate(`/client/${workspaceId}`);
+  }
+
+
   return (
     <div className="step4-container">
       <div className="client-workspace_first-content">
@@ -45,7 +61,7 @@ function Step4({ onFinish }: Step4Props) {
             </div>
           </div>
           <div className="workspace-btn-step4">
-            <button className="show-btn" onClick={onFinish}>
+            <button className="show-btn" onClick={handleProcessCreation}>
               Go to Workspace <MdArrowForward />
             </button>
           </div>
