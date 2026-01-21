@@ -1,3 +1,4 @@
+
 .sideBar-content {
   display: flex;
   flex-direction: column;
@@ -30,5 +31,9 @@
         font-size: 12px;
         font-weight: 600;
     }
+  }
+  .line{
+    width: 50%;
+    margin-top: 50px;
   }
 }
