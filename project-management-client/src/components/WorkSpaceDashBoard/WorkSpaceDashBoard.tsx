@@ -1,4 +1,5 @@
-import Sidebar from "../Sidebar/Sidebar"
+import Sidebar from "../Sidebar/Sidebar";
+import WorkSpaceDetails from "../WorkspaceDetails/WorkSpaceDetails";
 
 
 function WorkSpaceDashBoard() {
@@ -9,8 +10,8 @@ function WorkSpaceDashBoard() {
                 <aside className="client-workspace_sidebar">
                     <Sidebar/>
                 </aside>
-                <div className="client-workspace_title-content">
-
+                <div className="client-workspace_title-content-dashboard">
+                    <WorkSpaceDetails/>s
                 </div>
                 <div className="client-workspace_main-content">
 
