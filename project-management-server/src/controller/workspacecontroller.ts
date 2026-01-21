@@ -34,3 +34,22 @@ export const workSpaceController = async(req:Request, res:Response, next:NextFun
       });
     }
 }
+
+// get the workspace name and initialName
+
+export const getWorkspaceData = async(req:Request, res:Response, next:NextFunction)=>{
+  try{
+    const { workspaceId } = req.params;
+     console.log("🔥 HIT getWorkspaceData route");
+     console.log("WorkspaceId:", req.params.workspaceId);
+    const workspace = await WorkSpace.findById(workspaceId).select("workspaceName workspaceInitialName");
+    if(!workspace){
+      return res.status(404).json({message:"Workspace Not Found"})
+    }
+    res.status(200).json(workspace)
+  }
+  catch(err:any){
+    console.error("Get workspace error:", err);
+    res.status(500).json({ message: "Failed to fetch workspace" });
+  }
+}

@@ -3,6 +3,7 @@ import { workSpaceController } from "../controller/workspacecontroller";
 import { verifyUser } from "../middleware";
 import { AcceptInviteController, InviteWorkspaceController } from "../controller/workspaceInvitecontroller";
 import { getMyInvites } from "../controller/workspaceInvitecontroller";
+import { getWorkspaceData } from "../controller/workspacecontroller";
 
 const workspaceRouter = Router();
 
@@ -10,6 +11,6 @@ workspaceRouter.post("/create", verifyUser, workSpaceController);
 workspaceRouter.post("/:workspaceId/invite", verifyUser, InviteWorkspaceController );
 workspaceRouter.get("/invites",verifyUser, getMyInvites);
 workspaceRouter.post("/invites/:inviteId/accept",verifyUser, AcceptInviteController)
-
+workspaceRouter.get("/client/:workspaceId", verifyUser,getWorkspaceData)
 
 export default workspaceRouter;
