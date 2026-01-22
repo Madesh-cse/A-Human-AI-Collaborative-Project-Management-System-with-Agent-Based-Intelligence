@@ -168,7 +168,12 @@ export const UpdateUserController = async(req: Request, res: Response, next:Next
         }, {new : true})
 
        return res.status(200).json({
-            message:"Profile Updated"
+            message:"Profile Updated",
+            user:{
+                id: user?._id,
+                name: user?.name,
+                avatar: user?.avatar
+            }
         })
     }
     catch(err:any){
@@ -176,6 +181,22 @@ export const UpdateUserController = async(req: Request, res: Response, next:Next
         res.status(500).json({ message: "Failed to update profile" });
     }
 }
+
+
+// get the uploaded avatar of the user
+export const getuserAvatar = async (req: Request, res: Response) => {
+  if (!req.user) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+
+  const user = await User.findById(req.user.id).select(
+    "name email avatar"
+  );
+
+  res.status(200).json(user);
+};
+
+
 
 // logout controller
 // Remove refresh token from database
