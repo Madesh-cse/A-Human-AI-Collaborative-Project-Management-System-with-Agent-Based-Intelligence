@@ -3,8 +3,9 @@ import { LongoutController } from "../controller/usercontroller";
 import { verifyUser } from "../middleware";
 const userController = require("../controller/usercontroller");
 const { body } = require("express-validator");
-import { upload } from "../util/upload";
+import { uploadAvatar } from "../util/upload";
 import { UpdateUserController } from "../controller/usercontroller";
+import { getuserAvatar } from "../controller/usercontroller";
 
 
 const router = Router() 
@@ -47,7 +48,10 @@ router.post("/refresh", userController.RefreshToken )
 
 // update the user 
 
-router.put("/profile", verifyUser, upload.single('avatar'), UpdateUserController  )
+router.put("/profile", verifyUser, uploadAvatar.single('avatar'), UpdateUserController  );
+
+// get the user avatar
+router.get("/me", verifyUser,getuserAvatar)
 
 // logout
 

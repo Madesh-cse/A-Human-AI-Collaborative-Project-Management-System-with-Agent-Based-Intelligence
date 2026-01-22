@@ -4,6 +4,7 @@ config();
 import cors from "cors";
 
 import express from "express";
+import path from "path";
 import cookieParser from "cookie-parser"
 import appRouter from "./routes";
 
@@ -18,5 +19,9 @@ app.use(express.json());
 app.use(cookieParser())
 
 app.use("/api", appRouter);
+app.use(
+  "/uploads",
+  express.static(path.join(__dirname, "..", "uploads"))
+);
 
 export default app;
