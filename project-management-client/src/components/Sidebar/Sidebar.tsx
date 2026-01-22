@@ -13,12 +13,22 @@ interface WorkspaceInitialName {
   workspaceInitialName: string;
 }
 
+interface User {
+  name: string;
+  avatar: string;
+}
+
 const sidebarItems = [
   { id: "home", label: "Home", icon: <MdAddHomeWork />, route: "/home" },
   { id: "activity", label: "Activity", icon: <BiBell />, route: "/activity" },
-  { id: "messages", label: "Messages", icon: <TbMessages />, route: "/messages" },
+  {
+    id: "messages",
+    label: "Messages",
+    icon: <TbMessages />,
+    route: "/messages",
+  },
   { id: "files", label: "Files", icon: <LuFiles />, route: "/files" },
-  { id: "more", label: "more", icon:<MdMoreHoriz/>, route:"/more"}
+  { id: "more", label: "more", icon: <MdMoreHoriz />, route: "/more" },
 ];
 
 function Sidebar() {
@@ -26,6 +36,7 @@ function Sidebar() {
   const navigate = useNavigate();
   const [workspaceData, setWorkspaceData] =
     useState<WorkspaceInitialName | null>(null);
+  const [user, setUser] = useState<User | null>(null);
 
   const isRefreshing = useRef(false);
   const failedQueue = useRef<any[]>([]);
@@ -33,7 +44,7 @@ function Sidebar() {
   const api = useMemo(() => {
     const instance = axios.create({
       baseURL: "http://localhost:5000/api",
-      withCredentials: true, 
+      withCredentials: true,
     });
 
     // REQUEST
@@ -71,7 +82,7 @@ function Sidebar() {
             const response = await axios.post(
               "http://localhost:5000/api/user/refresh",
               {},
-              { withCredentials: true }
+              { withCredentials: true },
             );
 
             const newAccessToken = response.data.accessToken;
@@ -82,8 +93,7 @@ function Sidebar() {
             failedQueue.current.forEach((p) => p.resolve(newAccessToken));
             failedQueue.current = [];
 
-            originalRequest.headers.Authorization =
-              `Bearer ${newAccessToken}`;
+            originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
 
             return instance(originalRequest);
           } catch (refreshError) {
@@ -99,21 +109,18 @@ function Sidebar() {
         }
 
         return Promise.reject(error);
-      }
+      },
     );
 
     return instance;
   }, [navigate]);
-
 
   useEffect(() => {
     if (!workspaceId) return;
 
     const fetchWorkspace = async () => {
       try {
-        const response = await api.get(
-          `/workspace/client/${workspaceId}`
-        );
+        const response = await api.get(`/workspace/client/${workspaceId}`);
         setWorkspaceData(response.data);
       } catch (error) {
         console.error("Failed to fetch workspace", error);
@@ -122,6 +129,20 @@ function Sidebar() {
 
     fetchWorkspace();
   }, [workspaceId, api]);
+
+  // get the user avatar image
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const res = await api.get("/user/me");
+        setUser(res.data);
+      } catch (err) {
+        console.error("Failed to fetch user", err);
+      }
+    };
+
+    fetchUser();
+  }, [api]);
 
   return (
     <div className="sideBar-content">
@@ -139,12 +160,29 @@ function Sidebar() {
           </div>
         ))}
         <hr className="line" />
-         <div className="sidebar-item">
-            <div className="sidebar-icon"><IoSettingsOutline/></div>
-            <div className="content">
-              <p>Admin</p>
-            </div>
+        <div className="sidebar-item">
+          <div className="sidebar-icon">
+            <IoSettingsOutline />
           </div>
+          <div className="content">
+            <p>Admin</p>
+          </div>
+        </div>
+        <div className="Workspace_Initial-image">
+          {user?.avatar ? (
+            <img
+              src={`http://localhost:5000/uploads/avatars/${user.avatar}`}
+              alt="avatar"
+              className="workspace-avatar"
+            />
+          ) : (
+            <span>
+              {user?.name?.charAt(0).toUpperCase() ||
+                workspaceData?.workspaceInitialName ||
+                "WS"}
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );
