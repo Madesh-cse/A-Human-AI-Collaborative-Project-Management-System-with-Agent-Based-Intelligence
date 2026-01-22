@@ -21,5 +21,11 @@
 @use "../components/Model/step3Model";
 
 // SIDEBAR COMPOMENT FOR CLIENT DASHBOARD
+@use "../components/workspace/workDashboard";
 @use "../components/sidebar/sidebar";
-@use "../components/workspace/workspaceDetails"
+@use "../components/workspace/workspaceDetails";
+@use "../components/workspace/maincontent";
+@use "../components/workspace/search_chat";
+
+// CHAT STYLE
+@use "../components/chat/chateditor"

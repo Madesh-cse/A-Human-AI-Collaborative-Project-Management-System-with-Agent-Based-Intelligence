@@ -1,12 +1,12 @@
 .client-workspace_title-content-dashboard {
   width: 30%;
-  height: 96%;
+  height: 92%;
   // border: 1px solid #fff;
+  margin-top: -5px;
   background-color: rgba(32, 2, 33, 1);
   border: 1px solid rgba(125, 57, 134, 1);
   border-top-left-radius: 6px;
   border-bottom-left-radius: 6px;
-  margin-top: 6px;
 
   h3 {
     color: #fff;
@@ -98,7 +98,7 @@
     }
     .main-content {
       width: 100%;
-      height: 425px;
+      height: 400px;
 
       .extra-details {
         display: flex;
