@@ -1,7 +1,7 @@
 import Sidebar from "../Sidebar/Sidebar";
 import WorkSpaceDetails from "../WorkspaceDetails/WorkSpaceDetails";
-import MainContent from "../ClientWorkspaceChat/MainContent";
 import SearchChatFn from "../ClientWorkspaceChat/SearchChatFn";
+import { Outlet } from "react-router-dom";
 
 function WorkSpaceDashBoard() {
   return (
@@ -16,7 +16,7 @@ function WorkSpaceDashBoard() {
             <WorkSpaceDetails />
           </div>
           <div className="client-workspace_main-content-chat">
-            <MainContent />
+           <Outlet/>
           </div>
         </div>
       </div>

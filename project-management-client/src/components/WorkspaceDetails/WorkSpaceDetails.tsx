@@ -1,6 +1,7 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import { NavLink } from "react-router-dom";
 import { IoSettingsOutline } from "react-icons/io5";
 import { FaEdit } from "react-icons/fa";
 import { CgSandClock } from "react-icons/cg";
@@ -8,10 +9,17 @@ import { MdOutlineKeyboardArrowRight } from "react-icons/md";
 import { IoHeadsetSharp } from "react-icons/io5";
 import { FaRegStar } from "react-icons/fa";
 import { IoMdPersonAdd } from "react-icons/io";
+import { FaLock, FaHashtag } from "react-icons/fa";
 
 interface GetWorkspaceName {
   _id: string;
   workspaceName: string;
+}
+
+interface Channel {
+  _id: string;
+  name: string;
+  isPrivate: boolean;
 }
 
 function WorkSpaceDetails() {
@@ -19,35 +27,53 @@ function WorkSpaceDetails() {
   const [workspaceName, setWorkspaceName] = useState<GetWorkspaceName | null>(
     null,
   );
+  const [channels, setChannels] = useState<Channel[]>([]);
+
+  const api = axios.create({
+    baseURL: "http://localhost:5000/api",
+    withCredentials: true,
+  });
+
+  api.interceptors.request.use((config) => {
+    const token = localStorage.getItem("userAuthToken");
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  });
 
   useEffect(() => {
     if (!workspaceId) return;
 
-    const fetchWorkspaceName = async () => {
+    const fetchWorkspace = async () => {
       try {
-        const token = localStorage.getItem("userAuthToken");
-        if (!token) {
-          console.warn("No access token found");
-          return;
-        }
-
-        const response = await axios.get(
-          `http://localhost:5000/api/workspace/client/${workspaceId}`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-            withCredentials: true, // for refresh token
-          },
-        );
-
-        setWorkspaceName(response.data);
+        const res = await api.get(`/workspace/client/${workspaceId}`);
+        setWorkspaceName(res.data);
       } catch (err) {
         console.error("Failed to fetch workspace", err);
       }
     };
 
-    fetchWorkspaceName();
+    fetchWorkspace();
+  }, [workspaceId]);
+
+  useEffect(() => {
+    if (!workspaceId) return;
+
+    const fetchChannels = async () => {
+      try {
+        const res = await api.get(`/channel/workspace/${workspaceId}`);
+
+        // 🔴 IMPORTANT: log this once
+        console.log("Channels response:", res.data);
+
+        setChannels(res.data.channels);
+      } catch (err) {
+        console.error("Failed to fetch channels", err);
+      }
+    };
+
+    fetchChannels();
   }, [workspaceId]);
 
   return (
@@ -104,12 +130,40 @@ function WorkSpaceDetails() {
             </p>
             <p>Drag and drop the important stuff</p>
           </div>
+          <div className="channel-section">
+            <p className="channel-title">Channels</p>
+
+            {channels.length === 0 ? (
+              <p className="no-channel">No channels yet</p>
+            ) : (
+              channels.map((channel) => (
+                <NavLink
+                  key={channel._id}
+                  to={`/workspace/${workspaceId}/channel/${channel._id}`}
+                  state={{workspaceName: workspaceName?.workspaceName}}
+                  className={({ isActive }) =>
+                    `channel-link ${isActive ? "active" : ""}`
+                  }
+                >
+                  <span className="channel-icon">
+                    {channel.isPrivate ? <FaLock /> : <FaHashtag />}
+                  </span>
+                  {channel.name}
+                </NavLink>
+              ))
+            )}
+          </div>
         </div>
       </div>
       <hr className="title-line-end" />
       <div className="footer-conetent">
         <p>Slack works better when you use it together.</p>
-        <button className="invite-btn"><span><IoMdPersonAdd/></span>Invite teammates</button>
+        <button className="invite-btn">
+          <span>
+            <IoMdPersonAdd />
+          </span>
+          Invite teammates
+        </button>
       </div>
     </div>
   );
