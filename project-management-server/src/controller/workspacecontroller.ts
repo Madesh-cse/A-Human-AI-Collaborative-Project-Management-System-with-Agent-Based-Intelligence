@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import WorkSpace from "../model/workspace";
+import Channel from "../model/channel";
 
 export const workSpaceController = async(req:Request, res:Response, next:NextFunction)=>{
 
@@ -21,6 +22,16 @@ export const workSpaceController = async(req:Request, res:Response, next:NextFun
         members:[req.user?.id],
         workspaceLogo: workspaceLogo || ""
       })
+
+     const defaultChannel =  await Channel.create({
+        name: workspace.workspaceName,
+        workspaceId: workspace._id,
+        createdBy: req.user?.id,
+        isPrivate: false
+      })
+
+      console.log("Default channel created:", defaultChannel);
+
       console.log("REQ.USER:", req.user);
       return res.status(201).json({
         sucess: true,
