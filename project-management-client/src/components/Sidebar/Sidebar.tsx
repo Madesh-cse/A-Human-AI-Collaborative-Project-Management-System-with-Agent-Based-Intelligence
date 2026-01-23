@@ -18,6 +18,7 @@ interface User {
   avatar: string;
 }
 
+
 const sidebarItems = [
   { id: "home", label: "Home", icon: <MdAddHomeWork />, route: "/home" },
   { id: "activity", label: "Activity", icon: <BiBell />, route: "/activity" },
@@ -37,6 +38,7 @@ function Sidebar() {
   const [workspaceData, setWorkspaceData] =
     useState<WorkspaceInitialName | null>(null);
   const [user, setUser] = useState<User | null>(null);
+
 
   const isRefreshing = useRef(false);
   const failedQueue = useRef<any[]>([]);

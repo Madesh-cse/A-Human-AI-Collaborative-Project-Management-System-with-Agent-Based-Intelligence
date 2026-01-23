@@ -27,9 +27,14 @@ function SearchChatFn() {
               </span>
               <input type="text" placeholder="Search" />
             </div>
+            <div className="slackbot">
+              <div className="slackbot-heart"></div>
+            </div>
           </div>
         </div>
-        <p className="questions"><FaRegCircleQuestion/></p>
+        <p className="questions">
+          <FaRegCircleQuestion />
+        </p>
       </div>
     </div>
   );
