@@ -30,7 +30,7 @@ const WorkSpaceSchema = new Schema({
       default: "",
     },
 },{
-    timeStamps: true
+    timestamps: true
 })
 
 const WorkSpace = mongoose.model("WorkSpace", WorkSpaceSchema);
