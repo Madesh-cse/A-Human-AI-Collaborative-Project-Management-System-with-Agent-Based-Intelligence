@@ -168,6 +168,61 @@
           margin-top: -5px;
         }
       }
+      .channel-section {
+        margin: 8px 10px;
+        font-family: sans-serif;
+
+        .channel-title {
+          font-size: 12px;
+          font-weight: 700;
+          color: rgba(239, 225, 245, 0.6);
+          margin: 6px 10px;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
+
+        .no-channel {
+          font-size: 13px;
+          color: rgba(239, 225, 245, 0.45);
+          margin-left: 10px;
+        }
+
+        .channel-link {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 6px 10px;
+          margin: 2px 0;
+          border-radius: 6px;
+          cursor: pointer;
+          text-decoration: none;
+
+          color: rgba(248, 248, 248, 0.85);
+          font-size: 14px;
+
+          transition: background-color 0.15s ease;
+
+          .channel-icon {
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            color: rgba(239, 225, 245, 0.6);
+          }
+
+          &:hover {
+            background-color: rgba(239, 225, 245, 0.08);
+          }
+
+          &.active {
+            background-color: rgba(97, 31, 105, 0.8); // Slack purple
+            color: #ffffff;
+
+            .channel-icon {
+              color: #ffffff;
+            }
+          }
+        }
+      }
     }
     .title-line-end {
       width: 90%;

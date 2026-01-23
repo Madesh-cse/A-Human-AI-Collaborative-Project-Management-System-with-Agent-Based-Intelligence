@@ -5,7 +5,7 @@
 
   .search-flex {
     max-width: 50%;
-    margin: -6px auto;
+    margin: -12px auto;
     display: flex;
     align-items: center;
 
@@ -68,7 +68,7 @@
             background-color: rgba(239, 225, 245, 0.33);
             border: 1px solid #2b2f36;
             border-radius: 6px;
-            color: rgba(248, 248, 248, 0.879);
+            color: rgba(248, 248, 248, 1);
             font-size: 13px;
             outline: none;
 
@@ -92,12 +92,40 @@
             pointer-events: none;
           }
         }
+        .slackbot {
+          width: 20px;
+          height: 20px;
+        }
+
+        .slackbot-heart {
+          width: 22px;
+          height: 22px;
+          border-radius: 6px;
+          margin-left: 10px;
+
+          background-image: url("https://a.slack-edge.com/bv1-13-br/slackbot_heart_sprite-0c2245c.png");
+          background-repeat: no-repeat;
+          background-size: auto 48px;
+          background-size: cover;
+
+          animation: slackbot-heart 1s steps(7) infinite;
+        }
+
+        /* Sprite animation */
+        @keyframes slackbot-heart {
+          from {
+            background-position: 0 0;
+          }
+          to {
+            background-position: -336px 0;
+          }
+        }
       }
     }
     .questions {
       position: absolute;
       right: 10px;
-      top: 5%;
+      top: 0px;
       height: 25px;
       width: 25px;
       min-width: 25px;
