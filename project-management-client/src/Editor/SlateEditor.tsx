@@ -1,117 +1,179 @@
-import React, { useCallback, useMemo } from 'react'
-import { createEditor, Editor } from 'slate'
-import type { Descendant } from 'slate'
-import { Slate, Editable, withReact } from 'slate-react'
-import type { RenderLeafProps } from 'slate-react'
-import { withHistory } from 'slate-history'
-import isHotkey from 'is-hotkey'
-import type { CustomText } from './Slate'
+import React, { useRef, useState } from "react";
+import {
+  Editor,
+  EditorState,
+  RichUtils,
+  getDefaultKeyBinding,
+  KeyBindingUtil,
+  Modifier,
+} from "draft-js";
+import "draft-js/dist/Draft.css";
 
-/* -------- Mark Type -------- */
-type Mark = Exclude<keyof CustomText, 'text'>
+import { FiBold, FiItalic, FiUnderline, FiCode, FiList } from "react-icons/fi";
+import { BsEmojiSmile } from "react-icons/bs";
+import { TfiListOl } from "react-icons/tfi";
 
-/* -------- Hotkeys -------- */
-const HOTKEYS: Record<string, Mark> = {
-  'mod+b': 'bold',
-  'mod+i': 'italic',
-  'mod+e': 'code',
+import Picker from "@emoji-mart/react";
+import data from "@emoji-mart/data";
+
+const { hasCommandModifier } = KeyBindingUtil;
+
+function myKeyBindingFn(e: React.KeyboardEvent): string | null {
+  if (e.key === "b" && hasCommandModifier(e)) return "bold";
+  if (e.key === "i" && hasCommandModifier(e)) return "italic";
+  if (e.key === "u" && hasCommandModifier(e)) return "underline";
+  if (e.key === "j" && hasCommandModifier(e)) return "code";
+  return getDefaultKeyBinding(e);
 }
 
-/* -------- Initial Value -------- */
-const initialValue: Descendant[] = [
-  {
-    type: 'paragraph',
-    children: [{ text: '' }],
-  },
-]
+export default function ChatInput() {
+  const editorRef = useRef<Editor | null>(null);
+  const [editorState, setEditorState] = useState(EditorState.createEmpty());
+  const [showEmoji, setShowEmoji] = useState(false);
 
-type SlateEditorProps = {
-  onSend: (value: Descendant[]) => void
-}
+  const focusEditor = () => {
+    editorRef.current?.focus();
+  };
 
-const SlateEditor: React.FC<SlateEditorProps> = ({ onSend }) => {
-  const editor = useMemo(
-    () => withHistory(withReact(createEditor())),
-    []
-  )
+  const handleKeyCommand = (command: string) => {
+    const newState = RichUtils.handleKeyCommand(editorState, command);
+    if (newState) {
+      setEditorState(newState);
+      return "handled";
+    }
+    return "not-handled";
+  };
 
-  const renderLeaf = useCallback(
-    (props: RenderLeafProps) => <Leaf {...props} />,
-    []
-  )
+  // ✅ FOCUS after toggling style
+  const toggleInlineStyle = (style: string) => {
+    setEditorState(RichUtils.toggleInlineStyle(editorState, style));
+    focusEditor();
+  };
+
+  const toggleBlockType = (blockType: string) => {
+    setEditorState(RichUtils.toggleBlockType(editorState, blockType));
+    focusEditor();
+  };
+
+  const addEmoji = (emoji: any) => {
+    const contentState = editorState.getCurrentContent();
+    const selection = editorState.getSelection();
+
+    const newContent = Modifier.insertText(
+      contentState,
+      selection,
+      emoji.native
+    );
+
+    const newEditorState = EditorState.push(
+      editorState,
+      newContent,
+      "insert-characters"
+    );
+
+    setEditorState(newEditorState);
+    setShowEmoji(false);
+
+    setTimeout(() => focusEditor(), 0);
+  };
+
+  const currentStyle = editorState.getCurrentInlineStyle();
+  const selection = editorState.getSelection();
+  const blockType = editorState
+    .getCurrentContent()
+    .getBlockForKey(selection.getStartKey())
+    .getType();
 
   return (
-    <Slate
-      editor={editor}
-      initialValue={initialValue}
-    >
-      <Editable
-        className="slack-editor"
-        placeholder="Message #general"
-        spellCheck
-        renderLeaf={renderLeaf}
-        onKeyDown={(event) => {
-          /* ---- Send message ---- */
-          if (event.key === 'Enter' && !event.shiftKey) {
-            event.preventDefault()
-            onSend(editor.children as Descendant[])
-            Editor.deleteFragment(editor)
-            return
-          }
+    <div className="chat-container">
+      <div className="toolbar">
+        <button
+          className={`tool-btn ${currentStyle.has("BOLD") ? "active" : ""}`}
+          onMouseDown={(e) => {
+            e.preventDefault();
+            toggleInlineStyle("BOLD");
+          }}
+        >
+          <FiBold />
+        </button>
 
-          /* ---- Formatting hotkeys ---- */
-          for (const hotkey in HOTKEYS) {
-            if (isHotkey(hotkey, event)) {
-              event.preventDefault()
-              toggleMark(editor, HOTKEYS[hotkey])
-            }
-          }
-        }}
-      />
-    </Slate>
-  )
-}
+        <button
+          className={`tool-btn ${currentStyle.has("ITALIC") ? "active" : ""}`}
+          onMouseDown={(e) => {
+            e.preventDefault();
+            toggleInlineStyle("ITALIC");
+          }}
+        >
+          <FiItalic />
+        </button>
 
-export default SlateEditor
+        <button
+          className={`tool-btn ${currentStyle.has("UNDERLINE") ? "active" : ""}`}
+          onMouseDown={(e) => {
+            e.preventDefault();
+            toggleInlineStyle("UNDERLINE");
+          }}
+        >
+          <FiUnderline />
+        </button>
 
-/* ================= Helper Functions ================= */
+        <button
+          className={`tool-btn ${currentStyle.has("CODE") ? "active" : ""}`}
+          onMouseDown={(e) => {
+            e.preventDefault();
+            toggleInlineStyle("CODE");
+          }}
+        >
+          <FiCode />
+        </button>
 
-const toggleMark = (editor: Editor, format: Mark) => {
-  const marks = Editor.marks(editor)
-  const isActive = marks ? marks[format] === true : false
+        <button
+          className={`tool-btn ${blockType === "unordered-list-item" ? "active" : ""}`}
+          onMouseDown={(e) => {
+            e.preventDefault();
+            toggleBlockType("unordered-list-item");
+          }}
+        >
+          <FiList />
+        </button>
 
-  if (isActive) {
-    Editor.removeMark(editor, format)
-  } else {
-    Editor.addMark(editor, format, true)
-  }
-}
+        <button
+          className={`tool-btn ${blockType === "ordered-list-item" ? "active" : ""}`}
+          onMouseDown={(e) => {
+            e.preventDefault();
+            toggleBlockType("ordered-list-item");
+          }}
+        >
+          <TfiListOl />
+        </button>
 
-/* ================= Leaf Renderer ================= */
+        <button
+          className="tool-btn emoji-btn"
+          onMouseDown={(e) => {
+            e.preventDefault();
+            setShowEmoji(!showEmoji);
+          }}
+        >
+          <BsEmojiSmile />
+        </button>
+      </div>
 
-const Leaf = ({ attributes, children, leaf }: RenderLeafProps) => {
-  if (leaf.bold) {
-    children = <strong>{children}</strong>
-  }
+      <div className="editor-box" onClick={focusEditor}>
+        <Editor
+          ref={editorRef}
+          editorState={editorState}
+          onChange={setEditorState}
+          handleKeyCommand={handleKeyCommand}
+          keyBindingFn={myKeyBindingFn}
+          placeholder="Type a message..."
+        />
+      </div>
 
-  if (leaf.italic) {
-    children = <em>{children}</em>
-  }
-
-  if (leaf.code) {
-    children = (
-      <code
-        style={{
-          backgroundColor: '#1d1c1d',
-          padding: '2px 4px',
-          borderRadius: 4,
-          fontSize: '90%',
-        }}
-      >
-        {children}
-      </code>
-    )
-  }
-
-  return <span {...attributes}>{children}</span>
+      {showEmoji && (
+        <div className="emoji-picker">
+          <Picker data={data} onEmojiSelect={addEmoji} />
+        </div>
+      )}
+    </div>
+  );
 }
