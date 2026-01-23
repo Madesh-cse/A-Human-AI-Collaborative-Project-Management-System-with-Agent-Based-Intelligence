@@ -1,20 +1,25 @@
-import ChatEditor from "./ChatEditor"
-function MainContent() {
+import { useParams } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 
-  const handleSend = (value: any)=>{
-    console.log('Message value:', value)
+function MainContent() {
+  const { workspaceId, channelId } = useParams();
+  const location = useLocation();
+  const workspaceName = location.state?.workspaceName
+  if (!channelId) {
+    return (
+      <div>
+        <p>Select a channel to start messaging</p>
+      </div>
+    );
   }
   return (
-    <div className="chat-container">
-      <div className="chat-messages">
-        {/* messages list */}
-      </div>
-
-      <div className="chat-input">
-        
-      </div>
+    <div>
+      <h3># Channel</h3>
+      <h2>{workspaceName}</h2>
+      <p>Workspace: {workspaceId}</p>
+      <p>Channel ID: {channelId}</p>
     </div>
-  )
+  );
 }
 
-export default MainContent
+export default MainContent;
