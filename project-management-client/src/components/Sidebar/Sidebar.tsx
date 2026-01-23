@@ -148,7 +148,7 @@ function Sidebar() {
 
   return (
     <div className="sideBar-content">
-      <div className="Workspace_Initial_value">
+      <div className="Workspace_Initial_value-client">
         {workspaceData?.workspaceInitialName || "WS"}
       </div>
 
