@@ -1,30 +1,91 @@
-.slack-editor {
-  background: #1a1d21;
-  border-radius: 6px;
-  padding: 10px 12px;
-  color: #fff;
-  font-size: 15px;
+.Editor-box {
+  position: absolute;
+  bottom: -30px;
+  width: 100%;
 
-  .slate-Editable-root {
-    min-height: 22px;
-    max-height: 120px;
-    overflow-y: auto;
-    outline: none;
-    white-space: pre-wrap;
-  }
+  .chat-container {
+    border: 1px solid #e0e0e0;
+    padding: 12px;
+    max-width: 100%;
+    background-color: rgba(26, 29, 33, 1);
+    font-family: sans-serif;
+    border-radius: 7px;
 
-  code {
-    background: #2d2f34;
-    padding: 2px 6px;
-    border-radius: 4px;
-    font-family: monospace;
-  }
+    // IMPORTANT: Draft.js specific styling
+    .public-DraftStyleDefault-bold {
+      font-weight: bold;
+    }
+    .public-DraftStyleDefault-italic {
+      font-style: italic;
+    }
+    .public-DraftStyleDefault-underline {
+      text-decoration: underline;
+    }
+    .public-DraftStyleDefault-code {
+      font-family: "Courier New", Courier, monospace;
+      background-color: #f0f0f0;
+      padding: 2px 4px;
+      border-radius: 3px;
+    }
 
-  strong {
-    font-weight: 600;
-  }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
 
-  em {
-    font-style: italic;
+    .tool-btn {
+      // border: 1px solid #ddd;
+      background-color: rgba(26, 29, 33, 1);;
+      padding: 8px 10px;
+      border-radius: 8px;
+      color:#c0c0c0;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border:none;
+      outline:none;
+
+      // &:hover {
+      //   background: #f7f7f7;
+      //   border-color: #ccc;
+      // }
+
+      &.active {
+        background: #e3f2fd;
+        color: #1976d2;
+        border-color: #1976d2;
+      }
+    }
+
+    .emoji-btn {
+      margin-left: auto;
+    }
+
+    .editor-box {
+      min-height: 20px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      padding: 10px;
+      cursor: text;
+      line-height: 1.5;
+      color:#c0c0c0;
+
+      .DraftEditor-root {
+        height:50px;
+        min-height: 50px;
+        overflow-y: scroll;
+      }
+    }
+
+    .emoji-picker {
+      margin-top: 10px;
+      position: absolute;
+      z-index: 10;
+    }
   }
 }
