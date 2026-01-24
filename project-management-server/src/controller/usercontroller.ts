@@ -58,7 +58,7 @@ exports.Login = async(req: Request, res: Response, next: NextFunction)=>{
             // provide a token payload for the user credentials
             userId: user._id,
             email: user.email
-        }, process.env.JWT_SECRET as string, {expiresIn:"15m"});
+        }, process.env.JWT_SECRET as string, {expiresIn:"2d"});
 
         // refresh Token
         const refreshToken = jwt.sign({

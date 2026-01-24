@@ -46,6 +46,27 @@ export const workSpaceController = async(req:Request, res:Response, next:NextFun
     }
 }
 
+
+// Get the workspace Details of user to show in the boarding page
+export const GetMyworkspaceList = async(req:Request, res:Response, next:NextFunction)=>{
+  try{
+    const userId = req.user?.id;
+    const workspaces = await WorkSpace.find({
+      members: userId
+    }).select("_id workspaceName workspaceInitialName workspaceLogo");
+
+      return res.status(200).json({
+      success: true,
+      workspaces
+    });
+  }
+  catch(err:any){
+      return res.status(500).json({
+      message: "Failed to fetch workspaces"
+    });
+  }
+}
+
 // get the workspace name and initialName
 
 export const getWorkspaceData = async(req:Request, res:Response, next:NextFunction)=>{
