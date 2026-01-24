@@ -6,6 +6,7 @@ import ClientWorkspace from './components/Client-Workspace/ClientWorkspace'
 import Notifications from './components/Invitation/Notification'
 import WorkSpaceDashBoard from './components/WorkSpaceDashBoard/WorkSpaceDashBoard'
 import MainContent from './components/ClientWorkspaceChat/MainContent'
+import WorkspaceList from './components/WorkspaceList/WorkspaceList'
 
 function App() {
 
@@ -14,6 +15,7 @@ function App() {
       <Routes>
        <Route path="/" element={<Register/>}></Route>
         <Route path="/login" element={<Login/>}></Route>
+        <Route path="/client-workspace/list" element={<WorkspaceList/>}></Route>
         <Route path="/client-workspace" element={<ClientWorkspace/>}></Route>
         <Route path='/notification' element={<Notifications/>}></Route>
         <Route path='/client/:workspaceId' element={<WorkSpaceDashBoard/>}></Route>
