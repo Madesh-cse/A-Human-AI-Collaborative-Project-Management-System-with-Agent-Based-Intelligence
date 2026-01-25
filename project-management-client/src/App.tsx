@@ -7,6 +7,7 @@ import Notifications from './components/Invitation/Notification'
 import WorkSpaceDashBoard from './components/WorkSpaceDashBoard/WorkSpaceDashBoard'
 import MainContent from './components/ClientWorkspaceChat/MainContent'
 import WorkspaceList from './components/WorkspaceList/WorkspaceList'
+import ConversationMessage from './components/WorkspaceDetails/ConversationMessage'
 
 function App() {
 
@@ -21,6 +22,7 @@ function App() {
         <Route path='/client/:workspaceId' element={<WorkSpaceDashBoard/>}></Route>
         <Route path="/workspace/:workspaceId" element={<WorkSpaceDashBoard/>}>
           <Route path='channel/:channelId' element={<MainContent/>}></Route>
+            <Route path='dm/:dmId' element={<ConversationMessage/>}></Route>
         </Route>
       </Routes>
     </main>
