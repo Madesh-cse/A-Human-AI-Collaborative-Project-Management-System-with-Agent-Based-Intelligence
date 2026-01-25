@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import WorkSpace from "../model/workspace";
 import Channel from "../model/channel";
+import Conversation from "../model/conversation";
 
 export const workSpaceController = async(req:Request, res:Response, next:NextFunction)=>{
 
@@ -23,6 +24,7 @@ export const workSpaceController = async(req:Request, res:Response, next:NextFun
         workspaceLogo: workspaceLogo || ""
       })
 
+      // create a defaultchannel when the worspace is created
      const defaultChannel =  await Channel.create({
         name: workspace.workspaceName,
         workspaceId: workspace._id,
@@ -32,10 +34,21 @@ export const workSpaceController = async(req:Request, res:Response, next:NextFun
 
       console.log("Default channel created:", defaultChannel);
 
+      // create a default direct message to the workspace
+      const defaultDM = await Conversation.create({
+        workspaceId: workspace._id,
+        type:"direct",
+        members:[req.user?.id],
+        name:"You",
+        isDefault: true
+      });
+
+      console.log('default DM', defaultDM)
+
       console.log("REQ.USER:", req.user);
       return res.status(201).json({
         sucess: true,
-        workspace
+        workspace,
       })
     }
     catch(err:any){
