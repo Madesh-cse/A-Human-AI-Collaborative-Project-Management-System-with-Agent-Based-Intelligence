@@ -22,12 +22,18 @@ interface Channel {
   isPrivate: boolean;
 }
 
+interface DirectMessage {
+  _id: string;
+  name: string;
+}
+
 function WorkSpaceDetails() {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const [workspaceName, setWorkspaceName] = useState<GetWorkspaceName | null>(
     null,
   );
   const [channels, setChannels] = useState<Channel[]>([]);
+  const [directMessage, setdirectMessage] = useState<DirectMessage[]>([]);
 
   const api = axios.create({
     baseURL: "http://localhost:5000/api",
@@ -42,6 +48,7 @@ function WorkSpaceDetails() {
     return config;
   });
 
+  // fetch the workspace detail from the server
   useEffect(() => {
     if (!workspaceId) return;
 
@@ -57,6 +64,7 @@ function WorkSpaceDetails() {
     fetchWorkspace();
   }, [workspaceId]);
 
+  // fetch the channel data from the server
   useEffect(() => {
     if (!workspaceId) return;
 
@@ -74,6 +82,22 @@ function WorkSpaceDetails() {
     };
 
     fetchChannels();
+  }, [workspaceId]);
+
+  // Fetch the DirectMessage data from the server
+  useEffect(() => {
+    if (!workspaceId) return;
+    const fetchDM = async () => {
+      try {
+        const DmResponse = await api.get(
+          `/conversation/workspace/${workspaceId}`,
+        );
+        setdirectMessage(DmResponse.data.conversation);
+      } catch (err) {
+        console.error("Failed to fetch the DM", err);
+      }
+    };
+    fetchDM();
   }, [workspaceId]);
 
   return (
@@ -140,7 +164,7 @@ function WorkSpaceDetails() {
                 <NavLink
                   key={channel._id}
                   to={`/workspace/${workspaceId}/channel/${channel._id}`}
-                  state={{workspaceName: workspaceName?.workspaceName}}
+                  state={{ workspaceName: workspaceName?.workspaceName }}
                   className={({ isActive }) =>
                     `channel-link ${isActive ? "active" : ""}`
                   }
@@ -152,6 +176,22 @@ function WorkSpaceDetails() {
                 </NavLink>
               ))
             )}
+          </div>
+          <div className="channel-section">
+            <p className="channel-title">Direct messages</p>
+
+            {directMessage.map((dm) => (
+              <NavLink
+                key={dm._id}
+                to={`/workspace/${workspaceId}/dm/${dm._id}`}
+                className={({ isActive }) =>
+                  `channel-link ${isActive ? "active" : ""}`
+                }
+              >
+                <span className="channel-icon">💬</span>
+                {dm.name}
+              </NavLink>
+            ))}
           </div>
         </div>
       </div>
