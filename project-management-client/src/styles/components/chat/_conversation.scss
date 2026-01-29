@@ -1,0 +1,138 @@
+.chat-container {
+  margin-top: -40px;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+
+  /* HEADER */
+  .chat-header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+
+    .chat-header-name {
+      display: flex;
+
+      p {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 20px;
+        font-weight: 600;
+        color: #fff;
+        font-family: sans-serif;
+
+        span {
+          display: flex;
+          font-size: 18px;
+          color: rgba(248, 248, 248, 0.8);
+          border: 1px solid #c0c0c0;
+          padding: 4px;
+          border-radius: 8px;
+        }
+      }
+    }
+
+    .chat-header-logo {
+      display: flex;
+      gap: 10px;
+
+      .icon-box {
+        height: 32px;
+        width: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(239, 225, 245, 0.25);
+        border-radius: 6px;
+        color: rgba(248, 248, 248, 0.9);
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+
+        &:hover {
+          background-color: rgba(239, 225, 245, 0.15);
+        }
+
+        svg {
+          font-size: 18px;
+        }
+      }
+    }
+  }
+
+  /* CHAT BODY */
+  .chat-body {
+    flex: 1;
+    padding: 16px 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    /* EACH MESSAGE */
+    .slack-message {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      transition: background 0.2s ease;
+
+      /* AVATAR */
+      .avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        background: #4a154b;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 16px;
+        flex-shrink: 0;
+        text-transform: uppercase;
+        font-family: sans-serif;
+      }
+
+      /* MESSAGE CONTENT */
+      .message-content {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        max-width: 85%;
+
+        /* HEADER */
+        .message-header {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+
+          .username {
+            font-weight: 600;
+            font-size: 14px;
+            font-family: sans-serif;
+            color: #fff;
+          }
+
+          .timestamp {
+            font-size: 12px;
+            color: #616061;
+          }
+        }
+
+        /* TEXT */
+        .message-text {
+          font-size: 14px;
+          line-height: 1.45;
+          font-family: sans-serif;
+          color: #616061;
+          word-wrap: break-word;
+        }
+      }
+    }
+  }
+}
