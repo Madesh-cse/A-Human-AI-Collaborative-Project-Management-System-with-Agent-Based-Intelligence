@@ -15,6 +15,7 @@ import { TfiListOl } from "react-icons/tfi";
 
 import Picker from "@emoji-mart/react";
 import data from "@emoji-mart/data";
+import socket from "../Socket/Socket";
 
 const { hasCommandModifier } = KeyBindingUtil;
 
@@ -26,13 +27,18 @@ function myKeyBindingFn(e: React.KeyboardEvent): string | null {
   return getDefaultKeyBinding(e);
 }
 
-export default function ChatInput() {
+export default function ChatInput({
+  conversationId,
+}: {
+  conversationId: string;
+}) {
   const editorRef = useRef<Editor | null>(null);
   const [editorState, setEditorState] = useState(EditorState.createEmpty());
   const [showEmoji, setShowEmoji] = useState(false);
 
   const focusEditor = () => {
-    editorRef.current?.focus();
+    // Small timeout ensures the DOM is ready to accept focus
+    setTimeout(() => editorRef.current?.focus(), 0);
   };
 
   const handleKeyCommand = (command: string) => {
@@ -44,15 +50,12 @@ export default function ChatInput() {
     return "not-handled";
   };
 
-  // ✅ FOCUS after toggling style
   const toggleInlineStyle = (style: string) => {
     setEditorState(RichUtils.toggleInlineStyle(editorState, style));
-    focusEditor();
   };
 
   const toggleBlockType = (blockType: string) => {
     setEditorState(RichUtils.toggleBlockType(editorState, blockType));
-    focusEditor();
   };
 
   const addEmoji = (emoji: any) => {
@@ -73,8 +76,26 @@ export default function ChatInput() {
 
     setEditorState(newEditorState);
     setShowEmoji(false);
+    focusEditor();
+  };
 
-    setTimeout(() => focusEditor(), 0);
+  const sendMessage = () => {
+    const contentState = editorState.getCurrentContent();
+    const text = contentState.getPlainText().trim();
+
+    if (!text) return;
+
+    socket.emit("send-message", {
+      conversationId,
+      text,
+    });
+
+    // THIS IS THE FIX:
+    // We create a brand new state. Since Draft.js is a controlled component,
+    // setting it to createEmpty() resets the underlying ContentState.
+    setEditorState(EditorState.createEmpty());
+    
+    focusEditor();
   };
 
   const currentStyle = editorState.getCurrentInlineStyle();
@@ -89,70 +110,49 @@ export default function ChatInput() {
       <div className="toolbar">
         <button
           className={`tool-btn ${currentStyle.has("BOLD") ? "active" : ""}`}
-          onMouseDown={(e) => {
-            e.preventDefault();
-            toggleInlineStyle("BOLD");
-          }}
+          onMouseDown={(e) => { e.preventDefault(); toggleInlineStyle("BOLD"); }}
         >
           <FiBold />
         </button>
 
         <button
           className={`tool-btn ${currentStyle.has("ITALIC") ? "active" : ""}`}
-          onMouseDown={(e) => {
-            e.preventDefault();
-            toggleInlineStyle("ITALIC");
-          }}
+          onMouseDown={(e) => { e.preventDefault(); toggleInlineStyle("ITALIC"); }}
         >
           <FiItalic />
         </button>
 
         <button
           className={`tool-btn ${currentStyle.has("UNDERLINE") ? "active" : ""}`}
-          onMouseDown={(e) => {
-            e.preventDefault();
-            toggleInlineStyle("UNDERLINE");
-          }}
+          onMouseDown={(e) => { e.preventDefault(); toggleInlineStyle("UNDERLINE"); }}
         >
           <FiUnderline />
         </button>
 
         <button
           className={`tool-btn ${currentStyle.has("CODE") ? "active" : ""}`}
-          onMouseDown={(e) => {
-            e.preventDefault();
-            toggleInlineStyle("CODE");
-          }}
+          onMouseDown={(e) => { e.preventDefault(); toggleInlineStyle("CODE"); }}
         >
           <FiCode />
         </button>
 
         <button
           className={`tool-btn ${blockType === "unordered-list-item" ? "active" : ""}`}
-          onMouseDown={(e) => {
-            e.preventDefault();
-            toggleBlockType("unordered-list-item");
-          }}
+          onMouseDown={(e) => { e.preventDefault(); toggleBlockType("unordered-list-item"); }}
         >
           <FiList />
         </button>
 
         <button
           className={`tool-btn ${blockType === "ordered-list-item" ? "active" : ""}`}
-          onMouseDown={(e) => {
-            e.preventDefault();
-            toggleBlockType("ordered-list-item");
-          }}
+          onMouseDown={(e) => { e.preventDefault(); toggleBlockType("ordered-list-item"); }}
         >
           <TfiListOl />
         </button>
 
         <button
           className="tool-btn emoji-btn"
-          onMouseDown={(e) => {
-            e.preventDefault();
-            setShowEmoji(!showEmoji);
-          }}
+          onMouseDown={(e) => { e.preventDefault(); setShowEmoji((p) => !p); }}
         >
           <BsEmojiSmile />
         </button>
@@ -167,6 +167,10 @@ export default function ChatInput() {
           keyBindingFn={myKeyBindingFn}
           placeholder="Type a message..."
         />
+        <button onClick={(e) => {
+          e.stopPropagation(); // Prevents focusEditor from triggering twice
+          sendMessage();
+        }}>Send</button>
       </div>
 
       {showEmoji && (

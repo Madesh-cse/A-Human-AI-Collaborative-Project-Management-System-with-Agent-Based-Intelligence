@@ -8,8 +8,24 @@ import WorkSpaceDashBoard from './components/WorkSpaceDashBoard/WorkSpaceDashBoa
 import MainContent from './components/ClientWorkspaceChat/MainContent'
 import WorkspaceList from './components/WorkspaceList/WorkspaceList'
 import ConversationMessage from './components/WorkspaceDetails/ConversationMessage'
+import socket from './Socket/Socket'
+import { useEffect } from 'react'
 
 function App() {
+  useEffect(() => {
+    socket.on("connect", () => {
+      console.log("🟢 Connected to socket:", socket.id);
+    });
+
+    socket.on("disconnect", () => {
+      console.log("🔴 Disconnected from socket");
+    });
+
+    return () => {
+      socket.off("connect");
+      socket.off("disconnect");
+    };
+  }, []);
 
   return (
     <main>
