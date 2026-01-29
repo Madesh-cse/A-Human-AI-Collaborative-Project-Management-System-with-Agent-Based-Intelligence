@@ -2,6 +2,7 @@ import { NextFunction, Request, Response } from "express";
 import WorkSpace from "../model/workspace";
 import Channel from "../model/channel";
 import Conversation from "../model/conversation";
+import User from "../model/user";
 
 export const workSpaceController = async(req:Request, res:Response, next:NextFunction)=>{
 
@@ -12,6 +13,11 @@ export const workSpaceController = async(req:Request, res:Response, next:NextFun
         // if the user or client does not provide the workspace name and workspaceInitialName it response with  the status 400
         if(!workspaceName || !workspaceInitialName){
           return res.status(400).json({message:"Workspace name and initials are required"})
+        }
+
+        const user = await User.findById(req.user?.id).select("name");
+        if(!user){
+          return res.status(404).json({message:"User not Found"})
         }
 
        // let create a workspace in the db 
@@ -39,7 +45,7 @@ export const workSpaceController = async(req:Request, res:Response, next:NextFun
         workspaceId: workspace._id,
         type:"direct",
         members:[req.user?.id],
-        name:"You",
+        name:user.name,
         isDefault: true
       });
 
