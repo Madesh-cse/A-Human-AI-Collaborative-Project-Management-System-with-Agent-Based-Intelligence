@@ -184,6 +184,7 @@ function WorkSpaceDetails() {
               <NavLink
                 key={dm._id}
                 to={`/workspace/${workspaceId}/dm/${dm._id}`}
+                state={{dmName: dm.name}}
                 className={({ isActive }) =>
                   `channel-link ${isActive ? "active" : ""}`
                 }
