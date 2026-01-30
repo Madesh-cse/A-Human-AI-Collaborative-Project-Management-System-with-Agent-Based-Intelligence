@@ -72,6 +72,38 @@
     flex-direction: column;
     gap: 12px;
 
+    .day-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .day-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 16px 0;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-family: sans-serif;
+      // border: 1px solid rgba(53,55,59,1);
+      // border-radius: 20px;
+
+      &::before,
+      &::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: rgba(53,55,59,1);
+      }
+
+      span {
+        white-space: nowrap;
+      }
+    }
+
     /* EACH MESSAGE */
     .slack-message {
       display: flex;
