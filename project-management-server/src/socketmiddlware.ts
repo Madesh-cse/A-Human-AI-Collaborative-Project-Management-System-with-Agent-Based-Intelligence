@@ -9,7 +9,7 @@ export const socketAuth = (socket: Socket, next: (err?: any) => void) => {
     const secret = process.env.JWT_SECRET;
     if (!secret) return next(new Error("JWT_SECRET not defined")); // handle missing env
 
-    const decoded: any = jwt.verify(token, secret); // now TypeScript is happy
+    const decoded: any = jwt.verify(token, secret);
     socket.data.userId = decoded.userId; // attach userId to socket
     socket.data.email = decoded.email;
 
