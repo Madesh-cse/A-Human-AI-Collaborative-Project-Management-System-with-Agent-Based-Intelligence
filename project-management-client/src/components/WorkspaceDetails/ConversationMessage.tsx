@@ -1,5 +1,5 @@
 import axios from "axios";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { IoIosSearch } from "react-icons/io";
 import { BsThreeDotsVertical } from "react-icons/bs";
@@ -17,9 +17,29 @@ interface Message {
   createdAt: string;
 }
 
+const getDayLabel = (dateString: string) => {
+  const msgDate = new Date(dateString);
+  const today = new Date();
+
+  const isToday = msgDate.toDateString() === today.toDateString();
+
+  const yesterday = new Date();
+  yesterday.setDate(today.getDate() - 1);
+
+  const isYesterday = msgDate.toDateString() === yesterday.toDateString();
+
+  if (isToday) return "Today";
+  if (isYesterday) return "Yesterday";
+
+  return msgDate.toLocaleDateString("en-US", {
+    weekday: "long",
+  });
+};
+
 function ConversationMessage() {
   const { dmId } = useParams<{ dmId: string }>();
   const location = useLocation();
+  const bottomRef = useRef<HTMLDivElement>(null);
 
   const [dmName, setDmName] = useState<string | null>(
     location.state?.dmName ?? null,
@@ -27,6 +47,7 @@ function ConversationMessage() {
 
   const [messages, setMessages] = useState<Message[]>([]);
 
+  // Fetch DM name
   useEffect(() => {
     if (dmName || !dmId) return;
 
@@ -51,15 +72,14 @@ function ConversationMessage() {
     fetchDM();
   }, [dmId, dmName]);
 
-  // fetch the previous message
+  // Fetch previous messages
   useEffect(() => {
-    if (!dmId) {
-      return;
-    }
+    if (!dmId) return;
 
     const fetchMessage = async () => {
       try {
         const token = localStorage.getItem("userAuthToken");
+
         const MessageRes = await axios.get(
           `http://localhost:5000/api/message/${dmId}`,
           {
@@ -70,30 +90,45 @@ function ConversationMessage() {
         );
 
         setMessages(MessageRes.data.messages);
-      } catch (err: any) {
-        console.error("failed to fetch the messages", err);
+      } catch (err) {
+        console.error("Failed to fetch messages", err);
       }
     };
 
     fetchMessage();
   }, [dmId]);
 
-  // connect the room
+  // Socket real-time messages
   useEffect(() => {
-    if (!dmId) {
-      return;
-    }
+    if (!dmId) return;
 
     socket.emit("join-conversation", dmId);
-    socket.on("recieve-message", (messages: Message) => {
-      setMessages((prev) => [...prev, messages]);
+
+    socket.on("recieve-message", (message: Message) => {
+      setMessages((prev) => [...prev, message]);
     });
 
-    // clean up function
     return () => {
       socket.off("recieve-message");
     };
   }, [dmId]);
+
+  // Auto scroll
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  // Group messages by day
+  const groupedMessages = useMemo(() => {
+    return messages.reduce((groups: any, msg) => {
+      const day = getDayLabel(msg.createdAt);
+
+      if (!groups[day]) groups[day] = [];
+      groups[day].push(msg);
+
+      return groups;
+    }, {});
+  }, [messages]);
 
   return (
     <div className="chat-container">
@@ -116,28 +151,37 @@ function ConversationMessage() {
         </div>
       </div>
       <div className="chat-body">
-        {messages.map((msg) => (
-          <div key={msg._id} className="slack-message">
-            <div className="avatar">
-              {msg.sender.name.charAt(0).toUpperCase()}
+        {Object.entries(groupedMessages).map(([day, msgs]: any) => (
+          <div key={day} className="day-group">
+            <div className="day-divider">
+              <span>{day}</span>
             </div>
+            {msgs.map((msg: Message) => (
+              <div key={msg._id} className="slack-message">
+                <div className="avatar">
+                  {msg.sender.name.charAt(0).toUpperCase()}
+                </div>
 
-            <div className="message-content">
-              <div className="message-header">
-                <span className="username">{msg.sender.name}</span>
-                <span className="timestamp">
-                  {new Date(msg.createdAt).toLocaleTimeString([], {
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  })}
-                </span>
+                <div className="message-content">
+                  <div className="message-header">
+                    <span className="username">{msg.sender.name}</span>
+                    <span className="timestamp">
+                      {new Date(msg.createdAt).toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </span>
+                  </div>
+
+                  <div className="message-text">{msg.text}</div>
+                </div>
               </div>
-
-              <div className="message-text">{msg.text}</div>
-            </div>
+            ))}
           </div>
         ))}
+        <div ref={bottomRef} />
       </div>
+
       <div className="Editor-box">
         <ChatInput conversationId={dmId!} />
       </div>
