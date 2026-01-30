@@ -6,8 +6,8 @@ import { Outlet } from "react-router-dom";
 function WorkSpaceDashBoard() {
   return (
     <section className="client-workspace">
-      <SearchChatFn />
       <div className="client-workspace__container">
+         <SearchChatFn />
         <div className="client-workspace_flex-box">
           <aside className="client-workspace_sidebar">
             <Sidebar />
