@@ -59,7 +59,7 @@ function MainContent() {
         </div>
       </div>
       <div className="Editor-box">
-        <ChatInput/>
+        <ChatInput conversationId=""/>
       </div>
     </div>
   );
