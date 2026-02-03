@@ -1,15 +1,13 @@
 import axios from "axios";
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import { NavLink } from "react-router-dom";
+import { useEffect, useState, useCallback } from "react";
+import { useParams, NavLink } from "react-router-dom";
+import socket from "../../Socket/Socket";
 import { IoSettingsOutline } from "react-icons/io5";
-import { FaEdit } from "react-icons/fa";
+import { FaEdit, FaLock, FaHashtag, FaRegStar } from "react-icons/fa";
+import { FaHeadphones } from "react-icons/fa";
 import { CgSandClock } from "react-icons/cg";
 import { MdOutlineKeyboardArrowRight } from "react-icons/md";
-import { IoHeadsetSharp } from "react-icons/io5";
-import { FaRegStar } from "react-icons/fa";
-import { IoMdPersonAdd } from "react-icons/io";
-import { FaLock, FaHashtag } from "react-icons/fa";
+import {  IoMdPersonAdd } from "react-icons/io";
 
 interface GetWorkspaceName {
   _id: string;
@@ -29,9 +27,9 @@ interface DirectMessage {
 
 function WorkSpaceDetails() {
   const { workspaceId } = useParams<{ workspaceId: string }>();
-  const [workspaceName, setWorkspaceName] = useState<GetWorkspaceName | null>(
-    null,
-  );
+
+  const [workspaceName, setWorkspaceName] =
+    useState<GetWorkspaceName | null>(null);
   const [channels, setChannels] = useState<Channel[]>([]);
   const [directMessage, setdirectMessage] = useState<DirectMessage[]>([]);
 
@@ -48,57 +46,69 @@ function WorkSpaceDetails() {
     return config;
   });
 
-  // fetch the workspace detail from the server
-  useEffect(() => {
+  // =========================
+  // FETCH FUNCTIONS
+  // =========================
+
+  const fetchWorkspace = useCallback(async () => {
     if (!workspaceId) return;
+    const res = await api.get(`/workspace/client/${workspaceId}`);
+    setWorkspaceName(res.data);
+  }, [workspaceId]);
 
-    const fetchWorkspace = async () => {
-      try {
-        const res = await api.get(`/workspace/client/${workspaceId}`);
-        setWorkspaceName(res.data);
-      } catch (err) {
-        console.error("Failed to fetch workspace", err);
-      }
-    };
+  const fetchChannels = useCallback(async () => {
+    if (!workspaceId) return;
+    const res = await api.get(`/channel/workspace/${workspaceId}`);
+    setChannels(res.data.channels);
+  }, [workspaceId]);
 
+  const fetchDM = useCallback(async () => {
+    if (!workspaceId) return;
+    const res = await api.get(`/conversation/workspace/${workspaceId}`);
+    setdirectMessage(res.data.conversation);
+  }, [workspaceId]);
+
+  // =========================
+  // INITIAL LOAD
+  // =========================
+
+  useEffect(() => {
     fetchWorkspace();
-  }, [workspaceId]);
-
-  // fetch the channel data from the server
-  useEffect(() => {
-    if (!workspaceId) return;
-
-    const fetchChannels = async () => {
-      try {
-        const res = await api.get(`/channel/workspace/${workspaceId}`);
-
-        // 🔴 IMPORTANT: log this once
-        console.log("Channels response:", res.data);
-
-        setChannels(res.data.channels);
-      } catch (err) {
-        console.error("Failed to fetch channels", err);
-      }
-    };
-
     fetchChannels();
+    fetchDM();
+  }, [fetchWorkspace, fetchChannels, fetchDM]);
+
+  // =========================
+  // SOCKET WORKSPACE JOIN
+  // =========================
+
+  useEffect(() => {
+    if (workspaceId) {
+      socket.emit("join-workspace", workspaceId);
+    }
   }, [workspaceId]);
 
-  // Fetch the DirectMessage data from the server
+  // =========================
+  // REALTIME DM UPDATE
+  // =========================
+
   useEffect(() => {
-    if (!workspaceId) return;
-    const fetchDM = async () => {
-      try {
-        const DmResponse = await api.get(
-          `/conversation/workspace/${workspaceId}`,
-        );
-        setdirectMessage(DmResponse.data.conversation);
-      } catch (err) {
-        console.error("Failed to fetch the DM", err);
-      }
+    socket.on("dm-created", (dm: DirectMessage) => {
+      setdirectMessage((prev) => {
+        if (prev.some((d) => d._id === dm._id)) return prev;
+        return [...prev, dm];
+      });
+    });
+
+    socket.on("workspace:member-joined", () => {
+      fetchDM();
+    });
+
+    return () => {
+      socket.off("dm-created");
+      socket.off("workspace:member-joined");
     };
-    fetchDM();
-  }, [workspaceId]);
+  }, [fetchDM]);
 
   return (
     <div className="workspace-container">
@@ -114,6 +124,7 @@ function WorkSpaceDetails() {
             </span>
           </div>
         </div>
+
         <div className="trial-container">
           <div className="trail-flex">
             <p>
@@ -128,22 +139,25 @@ function WorkSpaceDetails() {
           </div>
         </div>
       </div>
+
       <div className="main-content">
         <div className="extra-details">
           <div className="microphone">
             <span>
-              <IoHeadsetSharp />
+              <FaHeadphones />
             </span>
             <p>Huddles</p>
           </div>
           <div className="microphone">
             <span>
-              <IoHeadsetSharp />
+              <FaHeadphones />
             </span>
             <p>Directories</p>
           </div>
         </div>
+
         <hr className="title-line" />
+
         <div className="important-channel">
           <div className="important-content">
             <p>
@@ -154,29 +168,25 @@ function WorkSpaceDetails() {
             </p>
             <p>Drag and drop the important stuff</p>
           </div>
+
           <div className="channel-section">
             <p className="channel-title">Channels</p>
-
-            {channels.length === 0 ? (
-              <p className="no-channel">No channels yet</p>
-            ) : (
-              channels.map((channel) => (
-                <NavLink
-                  key={channel._id}
-                  to={`/workspace/${workspaceId}/channel/${channel._id}`}
-                  state={{ workspaceName: workspaceName?.workspaceName }}
-                  className={({ isActive }) =>
-                    `channel-link ${isActive ? "active" : ""}`
-                  }
-                >
-                  <span className="channel-icon">
-                    {channel.isPrivate ? <FaLock /> : <FaHashtag />}
-                  </span>
-                  {channel.name}
-                </NavLink>
-              ))
-            )}
+            {channels.map((channel) => (
+              <NavLink
+                key={channel._id}
+                to={`/workspace/${workspaceId}/channel/${channel._id}`}
+                className={({ isActive }) =>
+                  `channel-link ${isActive ? "active" : ""}`
+                }
+              >
+                <span className="channel-icon">
+                  {channel.isPrivate ? <FaLock /> : <FaHashtag />}
+                </span>
+                {channel.name}
+              </NavLink>
+            ))}
           </div>
+
           <div className="channel-section">
             <p className="channel-title">Direct messages</p>
 
@@ -184,7 +194,6 @@ function WorkSpaceDetails() {
               <NavLink
                 key={dm._id}
                 to={`/workspace/${workspaceId}/dm/${dm._id}`}
-                state={{dmName: dm.name}}
                 className={({ isActive }) =>
                   `channel-link ${isActive ? "active" : ""}`
                 }
@@ -196,7 +205,9 @@ function WorkSpaceDetails() {
           </div>
         </div>
       </div>
+
       <hr className="title-line-end" />
+
       <div className="footer-conetent">
         <p>Slack works better when you use it together.</p>
         <button className="invite-btn">
