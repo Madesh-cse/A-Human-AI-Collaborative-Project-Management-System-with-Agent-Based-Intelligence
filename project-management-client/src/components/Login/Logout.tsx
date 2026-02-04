@@ -1,11 +1,15 @@
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { disconnectSocket } from "../../Socket/Socket";
 
 function Logout() {
  const navigate = useNavigate();
   const handleLogout = async () => {
     try {
       await axios.post("http://localhost:5000/api/user/logout", {});
+
+      // disconnect the socket on Logout
+      disconnectSocket();
       localStorage.clear();
 
       navigate("/login");

@@ -3,6 +3,7 @@ import { TbWorld } from "react-icons/tb";
 import { useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { connectSocket } from "../../Socket/Socket";
 
 function Login() {
   const navigate = useNavigate();
@@ -45,6 +46,9 @@ function Login() {
 
       // option to store the user data in the local storage
       localStorage.setItem("userDetails", JSON.stringify(user));
+
+      // connect the socket after Login
+      connectSocket(accessToken);
       setauthuserData({
         email: "",
         password: "",
