@@ -5,7 +5,7 @@ import { IoIosSearch } from "react-icons/io";
 import { BsThreeDotsVertical } from "react-icons/bs";
 import ChatInput from "../../Editor/SlateEditor";
 import { FaRegStar } from "react-icons/fa";
-import socket from "../../Socket/Socket";
+import { getSocket } from "../../Socket/Socket";
 
 interface Message {
   _id: string;
@@ -101,6 +101,9 @@ function ConversationMessage() {
   // Socket real-time messages
   useEffect(() => {
     if (!dmId) return;
+
+    const socket = getSocket();
+    if(!socket) return;
 
     socket.emit("join-conversation", dmId);
 
