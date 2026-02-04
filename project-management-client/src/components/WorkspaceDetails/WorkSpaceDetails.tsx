@@ -1,13 +1,13 @@
 import axios from "axios";
 import { useEffect, useState, useCallback } from "react";
 import { useParams, NavLink } from "react-router-dom";
-import socket from "../../Socket/Socket";
+import { getSocket } from "../../Socket/Socket";
 import { IoSettingsOutline } from "react-icons/io5";
 import { FaEdit, FaLock, FaHashtag, FaRegStar } from "react-icons/fa";
 import { FaHeadphones } from "react-icons/fa";
 import { CgSandClock } from "react-icons/cg";
 import { MdOutlineKeyboardArrowRight } from "react-icons/md";
-import {  IoMdPersonAdd } from "react-icons/io";
+import { IoMdPersonAdd } from "react-icons/io";
 
 interface GetWorkspaceName {
   _id: string;
@@ -31,7 +31,7 @@ function WorkSpaceDetails() {
   const [workspaceName, setWorkspaceName] =
     useState<GetWorkspaceName | null>(null);
   const [channels, setChannels] = useState<Channel[]>([]);
-  const [directMessage, setdirectMessage] = useState<DirectMessage[]>([]);
+  const [directMessage, setDirectMessage] = useState<DirectMessage[]>([]);
 
   const api = axios.create({
     baseURL: "http://localhost:5000/api",
@@ -40,15 +40,11 @@ function WorkSpaceDetails() {
 
   api.interceptors.request.use((config) => {
     const token = localStorage.getItem("userAuthToken");
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
+    if (token) config.headers.Authorization = `Bearer ${token}`;
     return config;
   });
 
-  // =========================
-  // FETCH FUNCTIONS
-  // =========================
+  // ================= FETCH =================
 
   const fetchWorkspace = useCallback(async () => {
     if (!workspaceId) return;
@@ -64,13 +60,11 @@ function WorkSpaceDetails() {
 
   const fetchDM = useCallback(async () => {
     if (!workspaceId) return;
-    const res = await api.get(`/conversation/workspace/${workspaceId}`);
-    setdirectMessage(res.data.conversation);
+    const res = await api.get(`/workspace/conversation/${workspaceId}`);
+    setDirectMessage(res.data.conversation);
   }, [workspaceId]);
 
-  // =========================
-  // INITIAL LOAD
-  // =========================
+  // ================= INITIAL LOAD =================
 
   useEffect(() => {
     fetchWorkspace();
@@ -78,35 +72,28 @@ function WorkSpaceDetails() {
     fetchDM();
   }, [fetchWorkspace, fetchChannels, fetchDM]);
 
-  // =========================
-  // SOCKET WORKSPACE JOIN
-  // =========================
+  // ================= SOCKET =================
 
   useEffect(() => {
+
+    const socket = getSocket();
+    if(!socket) return;
+
     if (workspaceId) {
       socket.emit("join-workspace", workspaceId);
     }
   }, [workspaceId]);
 
-  // =========================
-  // REALTIME DM UPDATE
-  // =========================
-
   useEffect(() => {
-    socket.on("dm-created", (dm: DirectMessage) => {
-      setdirectMessage((prev) => {
-        if (prev.some((d) => d._id === dm._id)) return prev;
-        return [...prev, dm];
-      });
-    });
+    const socket = getSocket();
+    if (!socket) return;
 
-    socket.on("workspace:member-joined", () => {
+    socket.on("dm-created", () => {
       fetchDM();
     });
 
     return () => {
       socket.off("dm-created");
-      socket.off("workspace:member-joined");
     };
   }, [fetchDM]);
 
@@ -143,16 +130,8 @@ function WorkSpaceDetails() {
       <div className="main-content">
         <div className="extra-details">
           <div className="microphone">
-            <span>
-              <FaHeadphones />
-            </span>
+            <FaHeadphones />
             <p>Huddles</p>
-          </div>
-          <div className="microphone">
-            <span>
-              <FaHeadphones />
-            </span>
-            <p>Directories</p>
           </div>
         </div>
 
@@ -161,14 +140,12 @@ function WorkSpaceDetails() {
         <div className="important-channel">
           <div className="important-content">
             <p>
-              <span>
-                <FaRegStar />
-              </span>{" "}
-              Starred
+              <FaRegStar /> Starred
             </p>
             <p>Drag and drop the important stuff</p>
           </div>
 
+          {/* CHANNELS */}
           <div className="channel-section">
             <p className="channel-title">Channels</p>
             {channels.map((channel) => (
@@ -187,8 +164,9 @@ function WorkSpaceDetails() {
             ))}
           </div>
 
+          {/* DIRECT MESSAGES */}
           <div className="channel-section">
-            <p className="channel-title">Direct messages</p>
+            <p className="channel-title">Direct Messages</p>
 
             {directMessage.map((dm) => (
               <NavLink
@@ -199,7 +177,7 @@ function WorkSpaceDetails() {
                 }
               >
                 <span className="channel-icon">💬</span>
-                {dm.name}
+                {dm.name === "You" ? "You" : dm.name}
               </NavLink>
             ))}
           </div>
@@ -211,9 +189,7 @@ function WorkSpaceDetails() {
       <div className="footer-conetent">
         <p>Slack works better when you use it together.</p>
         <button className="invite-btn">
-          <span>
-            <IoMdPersonAdd />
-          </span>
+          <IoMdPersonAdd />
           Invite teammates
         </button>
       </div>
