@@ -94,27 +94,20 @@ export const getMyInvites = async (
 
 // accept the invites
 
-export const AcceptInviteController = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
+export const AcceptInviteController = async (req: Request, res: Response) => {
   try {
-    // we extract the invitation Id from the params data when the invite is send to the particular mail
     const { inviteId } = req.params;
 
     if (!req.user) {
-      return res.status(401).json({ message: "Unathuroized" });
+      return res.status(401).json({ message: "Unauthorized" });
     }
 
     const userId = req.user.id.toString();
+
     const invite = await InviteWorkSpace.findById(inviteId);
     if (!invite) {
       return res.status(404).json({ message: "Invite not found" });
     }
-
-    console.log("Invite ID:", inviteId);
-    console.log("Invite Found:", invite);
 
     if (invite.email !== req.user.email) {
       return res.status(403).json({ message: "Not allowed" });
@@ -124,64 +117,102 @@ export const AcceptInviteController = async (
       return res.status(400).json({ message: "Invite already handled" });
     }
 
-    // check the whether the workspace is valid for the request invite
     const workspace = await WorkSpace.findById(invite.workspace);
     if (!workspace) {
       return res.status(404).json({ message: "Workspace not found" });
     }
 
+    // Add member
     if (!workspace.members.includes(req.user.id)) {
       workspace.members.push(req.user.id);
       await workspace.save();
     }
 
-    // update the invite status
     invite.status = "success";
     await invite.save();
 
-    // Automatically join default channels (if any)
-    
-    const conversations = [];
+    const ownerId = workspace.owner.toString();
 
-    // 🔥 CREATE DM WITH ALL EXISTING MEMBERS
-    for (const member of workspace.members as any[]) {
-      if (member._id.toString() === userId) continue;
+    // ===============================
+    // 1️⃣ CREATE OWNER SELF DM (ONLY ONCE)
+    // ===============================
+    const ownerSelfDM = await Conversation.findOne({
+      workspaceId: workspace._id,
+      type: "direct",
+      members: [ownerId],
+    });
 
-      let dm = await Conversation.findOne({
+    if (!ownerSelfDM) {
+      await Conversation.create({
         workspaceId: workspace._id,
         type: "direct",
-        members: { $all: [member._id, userId] },
+        members: [ownerId],
       });
-
-      if (!dm) {
-        dm = await Conversation.create({
-          workspaceId: workspace._id,
-          type: "direct",
-          members: [member._id, req.user!.id],
-          name: req.user!.name,
-        });
-      }
-
-      conversations.push(dm);
-
-      // socket update for both users
-      io.to(member._id.toString()).emit("dm-created", dm);
-      io.to(userId).emit("dm-created", dm);
     }
 
-    // Workspace realtime update
-    io.to(workspace._id.toString()).emit("workspace:member-joined", {
-      userId: userId,
-      name: req.user!.name,
+    // ===============================
+    // 2️⃣ CREATE OWNER <-> INVITED DM
+    // ===============================
+    let dm = await Conversation.findOne({
+      workspaceId: workspace._id,
+      type: "direct",
+      members: { $all: [ownerId, userId] },
     });
+
+    if (!dm) {
+      dm = await Conversation.create({
+        workspaceId: workspace._id,
+        type: "direct",
+        members: [ownerId, userId],
+      });
+    }
+
+    // Real-time update
+    io.to(workspace._id.toString()).emit("dm-created", dm);
 
     res.status(200).json({
       message: "Invitation accepted",
       workspace,
-      conversations,
+      dm,
     });
-  } catch (err: any) {
+  } catch (err) {
     console.error("Accept invite error:", err);
     res.status(500).json({ message: "Failed to accept invite" });
+  }
+};
+
+// get the name of DM users  for workspace members
+export const getWorkspaceDM = async (req: Request, res: Response) => {
+  try {
+    const { workspaceId } = req.params;
+    const userId = req.user!.id.toString();
+
+    const conversations = await Conversation.find({
+      workspaceId,
+      type: "direct",
+      members: userId,
+    }).populate("members", "name");
+
+    const formatted = conversations.map((c) => {
+      // SELF DM
+      if (c.members.length === 1) {
+        return {
+          _id: c._id,
+          name: "You",
+        };
+      }
+
+      const otherUser = c.members.find((m: any) => m._id.toString() !== userId);
+
+      return {
+        _id: c._id,
+        name: otherUser?.name || "",
+      };
+    });
+
+    res.json({ conversation: formatted });
+  } catch (err) {
+    console.error("DM Load Error:", err);
+    res.status(500).json({ message: "Failed to load DMs" });
   }
 };

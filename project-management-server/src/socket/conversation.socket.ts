@@ -15,6 +15,7 @@ export const conversationSocket = (io: Server, socket: Socket) => {
   socket.on("send-message", async (data) => {
     const { conversationId, text } = data;
     const senderId = socket.data.userId;
+    console.log("Sender:", socket.data.userId);
 
     if (!senderId) {
       return;
