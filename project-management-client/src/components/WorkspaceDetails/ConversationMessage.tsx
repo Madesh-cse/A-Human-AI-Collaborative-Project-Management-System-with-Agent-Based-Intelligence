@@ -184,7 +184,6 @@ function ConversationMessage() {
         ))}
         <div ref={bottomRef} />
       </div>
-
       <div className="Editor-box">
         <ChatInput conversationId={dmId!} />
       </div>
