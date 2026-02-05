@@ -11,7 +11,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 12px 20px;
+    padding: 1px 20px;
 
     .chat-header-name {
       display: flex;
@@ -66,13 +66,12 @@
   /* CHAT BODY */
   .chat-body {
     flex: 1;
-    padding: 16px 20px;
+    padding:10px 20px 20px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
+    max-height: 350px;
     gap: 12px;
-    max-height: 340px;
-
     &::-webkit-scrollbar {
       width: 10px;
     }
@@ -134,7 +133,6 @@
       padding: 8px 10px;
       border-radius: 6px;
       transition: background 0.2s ease;
-
       /* AVATAR */
       .avatar {
         width: 36px;
