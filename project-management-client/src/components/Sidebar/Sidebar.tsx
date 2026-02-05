@@ -7,6 +7,7 @@ import { TbMessages } from "react-icons/tb";
 import { LuFiles } from "react-icons/lu";
 import { MdMoreHoriz } from "react-icons/md";
 import { IoSettingsOutline } from "react-icons/io5";
+import Logout from "../Login/Logout";
 
 interface WorkspaceInitialName {
   _id: string;
@@ -170,6 +171,7 @@ function Sidebar() {
             <p>Admin</p>
           </div>
         </div>
+        <div><Logout/></div>
         <div className="Workspace_Initial-image">
           {user?.avatar ? (
             <img
