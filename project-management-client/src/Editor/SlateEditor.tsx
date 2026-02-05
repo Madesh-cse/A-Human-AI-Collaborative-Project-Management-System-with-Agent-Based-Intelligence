@@ -12,10 +12,9 @@ import "draft-js/dist/Draft.css";
 import { FiBold, FiItalic, FiUnderline, FiCode, FiList } from "react-icons/fi";
 import { BsEmojiSmile } from "react-icons/bs";
 import { TfiListOl } from "react-icons/tfi";
-
 import Picker from "@emoji-mart/react";
 import data from "@emoji-mart/data";
-import socket from "../Socket/Socket";
+import { getSocket } from "../Socket/Socket";
 
 const { hasCommandModifier } = KeyBindingUtil;
 
@@ -84,6 +83,9 @@ export default function ChatInput({
     const text = contentState.getPlainText().trim();
 
     if (!text) return;
+
+    const socket = getSocket();
+    if (!socket) return;
 
     socket.emit("send-message", {
       conversationId,
