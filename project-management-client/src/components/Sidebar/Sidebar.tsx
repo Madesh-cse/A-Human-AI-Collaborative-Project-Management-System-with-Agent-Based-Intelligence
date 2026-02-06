@@ -163,7 +163,7 @@ function Sidebar() {
           </div>
         ))}
         <hr className="line" />
-        <div className="sidebar-item">
+        <div className="sidebar-item" onClick={()=> navigate(`/workspace/${workspaceId}/settings`)}>
           <div className="sidebar-icon">
             <IoSettingsOutline />
           </div>
