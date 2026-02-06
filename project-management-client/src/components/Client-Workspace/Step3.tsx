@@ -107,6 +107,7 @@ function Step3({
           withCredentials: true,
         }
       );
+      console.log("Invite response:", response.data);
       onNext();
     } catch (err) {
       console.error("Invite error:", err);
