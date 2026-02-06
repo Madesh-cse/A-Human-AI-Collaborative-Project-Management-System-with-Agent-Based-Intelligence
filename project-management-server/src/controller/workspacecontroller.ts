@@ -3,12 +3,13 @@ import WorkSpace from "../model/workspace";
 import Channel from "../model/channel";
 import Conversation from "../model/conversation";
 import User from "../model/user";
+import axios from "axios";
 
 export const workSpaceController = async(req:Request, res:Response, next:NextFunction)=>{
 
     try{
         // extract the user workspace detail in the req.body
-        const {workspaceName, workspaceInitialName, workspaceLogo} = req.body;
+        const {workspaceName, workspaceInitialName, workspaceLogo, connectedGitHub} = req.body;
 
         // if the user or client does not provide the workspace name and workspaceInitialName it response with  the status 400
         if(!workspaceName || !workspaceInitialName){
@@ -49,12 +50,20 @@ export const workSpaceController = async(req:Request, res:Response, next:NextFun
         isDefault: true
       });
 
-      console.log('default DM', defaultDM)
+      console.log('default DM', defaultDM);
+
+      // user choose to connect githb integration while creating the workspace and redirect URL to github auth Page
+      let githubAuthURL = null;
+      if(connectedGitHub){
+        githubAuthURL = `http://localhost:5000/auth/github/rediirect?workspaceId=${workspace._id}`;
+      }
 
       console.log("REQ.USER:", req.user);
       return res.status(201).json({
-        sucess: true,
+        success: true,
         workspace,
+        // frontend will use this URL to redirect the user to github auth page
+        githubAuthURL
       })
     }
     catch(err:any){
@@ -102,5 +111,50 @@ export const getWorkspaceData = async(req:Request, res:Response, next:NextFuncti
   catch(err:any){
     console.error("Get workspace error:", err);
     res.status(500).json({ message: "Failed to fetch workspace" });
+  }
+}
+
+// GET GitHub repositories for the workspace
+export const getGithubRepos =  async(req:Request, res:Response, next:NextFunction)=>{
+  try{
+    const {workspaceId} = req.params;
+    const workspace = await WorkSpace.findById(workspaceId);
+    if(!workspace){
+      return res.status(404).json({message:"Workspace not found"});
+    }
+    const response = await axios.get("https://api.github.com/user/repos",{
+      headers:{
+        Authorization: `token ${workspace.github.accessToken}`
+        
+      }
+    })
+    return res.status(200).json(response.data);
+  }
+  catch(err:any){
+    console.error("Error fetching GitHub repos:", err);
+    return res.status(500).json({message:"Failed to fetch GitHub repositories"});
+  }
+}
+
+// Save selected Github repos in the workspace document
+export const LinkGithubRepos = async(req:Request, res:Response, next:NextFunction)=>{
+  try{
+    const {workspaceId} = req.params;
+    const {repos} = req.body;
+    if(!repos || !Array.isArray(repos)){
+      return res.status(400).json({message:"Repos must be an array of repository details"});
+    }
+    const workspace = await WorkSpace.findByIdAndUpdate(workspaceId,{
+      "github.repos": repos,
+      "github.connected": true
+    });
+    if(!workspace){
+      return res.status(404).json({message:"Workspace not found"});
+    }
+    return res.status(200).json({message:"GitHub repositories linked successfully"});
+  }
+  catch(err:any){
+    console.error("Error linking GitHub repos:", err);
+    return res.status(500).json({message:"Failed to link GitHub repositories"});
   }
 }

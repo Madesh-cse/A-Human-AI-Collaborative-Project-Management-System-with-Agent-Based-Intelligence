@@ -26,9 +26,27 @@ const WorkSpaceSchema = new Schema({
         },
     ],
     workspaceLogo: {
-      type: String, // image URL
+      type: String,
       default: "",
     },
+    github:{
+        connected:{
+            type:Boolean,
+            default: false
+        },
+        accessToken:{
+            type:String
+        },
+        repos:[
+            {
+                repoId: String,
+                name: String,
+                fullName: String,
+                private: Boolean,
+                url: String
+            }
+        ]
+    }
 },{
     timestamps: true
 })
