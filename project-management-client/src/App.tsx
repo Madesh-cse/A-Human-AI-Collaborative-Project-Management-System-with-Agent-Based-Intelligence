@@ -8,6 +8,9 @@ import WorkSpaceDashBoard from './components/WorkSpaceDashBoard/WorkSpaceDashBoa
 import MainContent from './components/ClientWorkspaceChat/MainContent'
 import WorkspaceList from './components/WorkspaceList/WorkspaceList'
 import ConversationMessage from './components/WorkspaceDetails/ConversationMessage'
+import WorkSpaceSettings from './components/WorkspaceDetails/WorkSpaceSettings'
+import GitHubIntegration from './components/GitHub-Integration/GitHubIntegration'
+import SelectRepo from './components/GitHub-Integration/SelectRepo'
 import { getSocket } from './Socket/Socket'
 import { useEffect } from 'react'
 
@@ -42,7 +45,20 @@ function App() {
           <Route path='channel/:channelId' element={<MainContent/>}></Route>
             <Route path='dm/:dmId' element={<ConversationMessage/>}></Route>
         </Route>
+        <Route
+          path="/workspace/:workspaceId/settings"
+          element={<WorkSpaceSettings />}
+        />
+        <Route
+          path="/workspace/:workspaceId/integrations/github"
+          element={<GitHubIntegration />}
+        />
+        <Route
+          path="/select-repos/:workspaceId"
+          element={<SelectRepo />}
+        />
       </Routes>
+    
     </main>
   )
 }
