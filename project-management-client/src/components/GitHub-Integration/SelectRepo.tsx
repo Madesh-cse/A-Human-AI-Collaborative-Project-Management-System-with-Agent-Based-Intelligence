@@ -3,9 +3,9 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 
 interface Repo {
-  repoId: string;
+  repoId: number;
   name: string;
-  fullName: string;
+  fullName?: string;
   private: boolean;
   url: string;
 }
@@ -15,7 +15,8 @@ function SelectRepo() {
   const navigate = useNavigate();
 
   const [repos, setRepos] = useState<Repo[]>([]);
-  const [selectRepos, setSelectRepos] = useState<Repo[]>([]);
+  const [selectedRepos, setSelectedRepos] = useState<Repo[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -32,7 +33,16 @@ function SelectRepo() {
           }
         );
 
-        setRepos(res.data);
+        // 🔑 Normalize GitHub response
+        const normalizedRepos: Repo[] = res.data.map((repo: any) => ({
+          repoId: repo.id, // ✅ correct unique key
+          name: repo.name,
+          fullName: repo.full_name,
+          private: repo.private,
+          url: repo.html_url,
+        }));
+
+        setRepos(normalizedRepos);
       } catch (err) {
         console.error("Error fetching repos", err);
         setError("Failed to fetch GitHub repositories");
@@ -42,10 +52,10 @@ function SelectRepo() {
     };
 
     fetchRepos();
-  }, [workspaceId]);
+  }, [workspaceId, token]);
 
   const toggleRepo = (repo: Repo) => {
-    setSelectRepos((prev) =>
+    setSelectedRepos((prev) =>
       prev.some((r) => r.repoId === repo.repoId)
         ? prev.filter((r) => r.repoId !== repo.repoId)
         : [...prev, repo]
@@ -56,7 +66,7 @@ function SelectRepo() {
     try {
       await axios.post(
         `http://localhost:5000/api/github/link-repos/${workspaceId}`,
-        { repos: selectRepos },
+        { repos: selectedRepos },
         {
           headers: { Authorization: `Bearer ${token}` },
           withCredentials: true,
@@ -73,35 +83,77 @@ function SelectRepo() {
   if (loading) return <div>Loading repositories...</div>;
   if (error) return <div>{error}</div>;
 
+  const filteredRepos = repos.filter((repo) => {
+    const name = repo.name.toLowerCase();
+    const fullName = (repo.fullName ?? "").toLowerCase();
+    const search = searchTerm.toLowerCase();
+
+    return name.includes(search) || fullName.includes(search);
+  });
+
   return (
-    <div className="repo-select-container">
-      <h2>Connect GitHub repositories</h2>
-      <p className="subtitle">
-        Select repositories you want to sync with this workspace.
-      </p>
+    <div className="repo-page">
+      <div className="repo-panel">
+        <h1>Choose a repository</h1>
+        <p className="subtitle">Which app should we launch today?</p>
 
-      <div className="repo-grid">
-        {repos.map((repo) => (
-          <div
-            key={repo.repoId}
-            className={`repo-card ${
-              selectRepos.some((r) => r.repoId === repo.repoId) ? "active" : ""
-            }`}
-            onClick={() => toggleRepo(repo)}
+        <div className="repo-search">
+          <input
+            type="text"
+            placeholder="Search repositories..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
+
+        <div className="repo-list">
+          {filteredRepos.map((repo) => {
+            const selected = selectedRepos.some(
+              (r) => r.repoId === repo.repoId
+            );
+
+            return (
+              <div
+                key={repo.repoId} // ✅ unique + stable
+                className={`repo-row 
+                  ${selected ? "active" : ""} 
+                  ${!repo.private ? "disabled" : ""}
+                `}
+                onClick={() => repo.private && toggleRepo(repo)}
+              >
+                <div className="repo-info">
+                  <div className="repo-name">
+                    {repo.name}
+                    {repo.private ? (
+                      <span className="lock">🔒</span>
+                    ) : (
+                      <span className="public-badge">Public</span>
+                    )}
+                  </div>
+
+                  <div className="repo-desc">
+                    {repo.fullName || "—"}
+                  </div>
+                </div>
+
+                <div className="repo-arrow">›</div>
+              </div>
+            );
+          })}
+
+          {filteredRepos.length === 0 && (
+            <p className="empty">No repositories found</p>
+          )}
+        </div>
+
+        <div className="repo-footer">
+          <button
+            onClick={saveSelectedRepos}
+            disabled={!selectedRepos.length}
           >
-            <h4>
-              {repo.name}
-              {repo.private && <span className="private-badge">Private</span>}
-            </h4>
-            <p>{repo.fullName}</p>
-          </div>
-        ))}
-      </div>
-
-      <div className="repo-footer">
-        <button onClick={saveSelectedRepos} disabled={!selectRepos.length}>
-          Connect {selectRepos.length} Repositories
-        </button>
+            Connect {selectedRepos.length} repositories
+          </button>
+        </div>
       </div>
     </div>
   );
