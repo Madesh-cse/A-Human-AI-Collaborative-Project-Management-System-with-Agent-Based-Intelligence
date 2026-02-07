@@ -71,6 +71,11 @@ GitHubAuthrouter.get("/repos/:workspaceId", async(req:Request, res:Response)=>{
         const reposResponse = await axios.get("https://api.github.com/user/repos",{
             headers:{
                 Authorization:`Bearer ${workspace.github.accessToken}`
+            },
+            params:{
+                visibility: "private",
+                affiliation: "owner,collaborator",
+                per_page: 100,
             }
         });
         return res.json(reposResponse.data);
@@ -85,8 +90,14 @@ GitHubAuthrouter.post("/link-repos/:workspaceId", async(req:Request, res:Respons
     try{
         const {workspaceId} = req.params;
         const {repos} = req.body;
+
+        // allow only a private repos to be linked
+        const privateRepos = repos.filter((repo: any) => repo.private === true);
+        if(!privateRepos.length){
+            return res.status(400).json({message:"Only private repos can be linked"});
+        }
         const workspace = await WorkSpace.findByIdAndUpdate(workspaceId,{
-            "github.repos": repos
+            "github.repos": privateRepos
         })
         if(!workspace){
             return res.status(404).json({message:"Workspace not found"});
