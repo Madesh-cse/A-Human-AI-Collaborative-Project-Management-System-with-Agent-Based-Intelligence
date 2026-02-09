@@ -109,5 +109,73 @@ GitHubAuthrouter.post("/link-repos/:workspaceId", async(req:Request, res:Respons
         return res.status(500).json({message:"Failed to link GitHub repos"});
     }
 })
+
+// fetch the commit history for a linked repo from the github
+GitHubAuthrouter.get("/commits/:workspaceId/:owner/:repo", async(req:Request, res:Response)=>{
+    try{
+        const {workspaceId, owner, repo} = req.params;
+        const workspace = await WorkSpace.findById(workspaceId);
+        if(!workspace || !workspace.github.connected || !workspace.github.accessToken){
+            return res.status(400).json({message:"Github not connected for this workspace"});
+        }
+
+        const response = await axios.get(`https://api.github.com/repos/${owner}/${repo}/commits`,{
+            headers:{
+                Authorization: `Bearer ${workspace.github.accessToken}`,
+                Accept: "application/vnd.github+json",
+            },
+            params:{
+                per_page:30
+            }
+        });
+        return res.json(response.data);
+    }
+    catch(error:any){
+        console.log("Error fetching commits:", error);
+        return res.status(500).json({message:"Failed to fetch GitHub commits"});
+    }
+})
+
+// fetch the commit from the database and return the commit history to a client request
+GitHubAuthrouter.get("/linked-repos/:workspaceId", async(req:Request,res:Response)=>{
+    try{
+        const {workspaceId} = req.params;
+        const workspace = await WorkSpace.findById(workspaceId) ;
+        if(!workspace || !workspace.github.connected){
+            return res.status(400).json({message:"Github not connected for this workspace"});
+        }
+        return res.json(workspace.github.repos || []);
+       }
+    catch(err:any){
+        console.log("Error fetching linked repos:", err);
+        return res.status(500).json({message:"Failed to fetch linked GitHub repos"});
+    }
+})
+
+// fetch the issue history for a linked repo
+GitHubAuthrouter.get("/issues/:workspaceId/:owner/:repo", async(req:Request, res:Response)=>{
+    try{
+        const {workspaceId, owner,repo} = req.params;
+        const workspace = await WorkSpace.findById(workspaceId);
+        if(!workspace || !workspace.github.connected || !workspace.github.accessToken){
+            return res.status(400).json({message:"Github not connected for this workspace"});
+        }
+        const response = await axios.get(`https://api.github.com/repos/${owner}/${repo}/issues`,{
+            headers:{
+                Authorization: `Bearer ${workspace.github.accessToken}`,
+                Accept: "application/vnd.github+json",
+            },
+            params:{
+                state: "open",
+                per_page:30
+            }
+        });
+        return res.json(response.data);
+    }
+    catch(error:any){
+        console.log("Error fetching issues:", error);
+        return res.status(500).json({message:"Failed to fetch GitHub issues"});
+    }
+})
 export default GitHubAuthrouter;
 
