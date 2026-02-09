@@ -25,13 +25,24 @@ interface DirectMessage {
   name: string;
 }
 
+interface GitRepos {
+  _id: string;
+  name: string;
+  private: boolean;
+  url: string;
+}
+
+type AllowedField = Pick<GitRepos, "_id" | "name">;
+
 function WorkSpaceDetails() {
   const { workspaceId } = useParams<{ workspaceId: string }>();
 
-  const [workspaceName, setWorkspaceName] =
-    useState<GetWorkspaceName | null>(null);
+  const [workspaceName, setWorkspaceName] = useState<GetWorkspaceName | null>(
+    null,
+  );
   const [channels, setChannels] = useState<Channel[]>([]);
   const [directMessage, setDirectMessage] = useState<DirectMessage[]>([]);
+  const [gitRepos, setGitRepos] = useState<AllowedField[]>([]);
 
   const api = axios.create({
     baseURL: "http://localhost:5000/api",
@@ -44,7 +55,7 @@ function WorkSpaceDetails() {
     return config;
   });
 
-  // ================= FETCH =================
+  // fetch the workspace name, channels and direct message for the workspace
 
   const fetchWorkspace = useCallback(async () => {
     if (!workspaceId) return;
@@ -64,20 +75,27 @@ function WorkSpaceDetails() {
     setDirectMessage(res.data.conversation);
   }, [workspaceId]);
 
-  // ================= INITIAL LOAD =================
+  // fetch the github repo from the backend
+  const fetchLinkedRepo = useCallback(async () => {
+    if (!workspaceId) return;
+    const res = await api.get(`/github/linked-repos/${workspaceId}`);
+    setGitRepos(res.data);
+  }, [workspaceId]);
+
+  // Have a initial fetch for the linked GitHub repos when the workspace details component mounts
 
   useEffect(() => {
     fetchWorkspace();
     fetchChannels();
     fetchDM();
-  }, [fetchWorkspace, fetchChannels, fetchDM]);
+    fetchLinkedRepo();
+  }, [fetchWorkspace, fetchChannels, fetchDM, fetchLinkedRepo]);
 
   // ================= SOCKET =================
 
   useEffect(() => {
-
     const socket = getSocket();
-    if(!socket) return;
+    if (!socket) return;
 
     if (workspaceId) {
       socket.emit("join-workspace", workspaceId);
@@ -180,6 +198,27 @@ function WorkSpaceDetails() {
                 {dm.name === "You" ? "You" : dm.name}
               </NavLink>
             ))}
+          </div>
+          {/* Respostiry Link workspace */}
+          <div className="channel-section">
+            <p className="channel-title">GitHub Repositories</p>
+
+            {gitRepos.map((repo) => (
+              <NavLink
+                key={repo._id}
+                to={`/workspace/${workspaceId}/github/${repo.name}`}
+                className={({ isActive }) =>
+                  `channel-link ${isActive ? "active" : ""}`
+                }
+              >
+                <span className="channel-icon">🐙</span>
+                {repo.name}
+              </NavLink>
+            ))}
+
+            {!gitRepos.length && (
+              <p className="empty">No repositories connected</p>
+            )}
           </div>
         </div>
       </div>
