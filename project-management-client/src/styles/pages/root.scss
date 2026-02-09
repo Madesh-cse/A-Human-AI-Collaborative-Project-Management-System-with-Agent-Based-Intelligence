@@ -34,4 +34,5 @@
 @use "../components/chat/conversation";
 
 // GITHUB RESPOSITOTY COMPOENT
-@use "../components/GitRespositry/selectRespositry"
+@use "../components/GitRespositry/selectRespositry";
+@use "../components/GitRespositry/GitHubRepoActivity"
