@@ -152,6 +152,41 @@ GitHubAuthrouter.get("/linked-repos/:workspaceId", async(req:Request,res:Respons
     }
 })
 
+// fetch the commit real time using the webhook
+GitHubAuthrouter.post("/webhook", async(req:Request, res:Response)=>{
+    try{
+        const event = req.headers["x-github-event"];
+        const payload = req.body;
+
+        console.log("github webhook event", payload);
+        if(event === "push"){
+            const commit = payload.head_commit;
+            const repo = payload.repository.name;
+            const owner = payload.repository.owner.login;
+
+            const commitData = {
+                id: commit.id,
+                message: commit.message,
+                author: commit.author.name,
+                date: commit.timestamp,
+                repo,
+                owner,
+                url: commit.url,
+            };
+
+            const io = req.app.get("io");
+            io.emit("github:new-commit", commitData);
+            console.log("⚡ Live Commit Sent:", commitData);
+
+            res.status(200).send("OK");
+        }
+    }
+    catch(err:any){
+        console.error("Webhook Error:", err);
+        res.sendStatus(500);
+    }
+})
+
 // fetch the issue history for a linked repo
 GitHubAuthrouter.get("/issues/:workspaceId/:owner/:repo", async(req:Request, res:Response)=>{
     try{
