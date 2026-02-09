@@ -38,7 +38,8 @@ const io = new Server(server, {
   }
 })
 
-io.use(socketAuth)
+io.use(socketAuth);
+app.set("io", io);
 
 io.on("connection", (socket)=>{
   console.log("socket connect", socket.id)
