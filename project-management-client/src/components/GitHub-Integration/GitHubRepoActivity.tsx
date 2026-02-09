@@ -1,6 +1,7 @@
 import axios from "axios";
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
+import { getSocket } from "../../Socket/Socket";
 
 interface Commit {
   sha: string;
@@ -81,6 +82,20 @@ function GitHubRepoActivity() {
     };
     fetchCommit();
   }, [workspaceId, owner, repo, token]);
+
+  // using  webhook we are fetching a commit data
+  useEffect(()=>{
+    const socket = getSocket();
+
+    socket?.on("github:new-commit", (commit)=>{
+      if(commit.repo === repo){
+        setcommits((prev)=> [commit, ...prev])
+      }
+    })
+    return()=>{
+      socket?.off("github:new-commit")
+    }
+  },[])
 
   if (loading) return <p>Loading repository activity...</p>;
 
