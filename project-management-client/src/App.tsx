@@ -11,6 +11,7 @@ import ConversationMessage from './components/WorkspaceDetails/ConversationMessa
 import WorkSpaceSettings from './components/WorkspaceDetails/WorkSpaceSettings'
 import GitHubIntegration from './components/GitHub-Integration/GitHubIntegration'
 import SelectRepo from './components/GitHub-Integration/SelectRepo'
+import GitHubRepoActivity from './components/GitHub-Integration/GitHubRepoActivity'
 import { getSocket } from './Socket/Socket'
 import { useEffect } from 'react'
 
@@ -56,6 +57,10 @@ function App() {
         <Route
           path="/select-repos/:workspaceId"
           element={<SelectRepo />}
+        />
+        <Route
+          path="/workspace/:workspaceId/github/:repo"
+          element={<GitHubRepoActivity />}
         />
       </Routes>
     
