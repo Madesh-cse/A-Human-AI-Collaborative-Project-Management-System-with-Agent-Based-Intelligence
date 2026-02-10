@@ -13,6 +13,7 @@ interface Commit {
 
 interface LinkedRepo {
   name: string;
+  fullName: string
   url: string;
 }
 
@@ -47,8 +48,8 @@ function GitHubRepoActivity() {
         if (!foundrepo) {
           return;
         }
-        const parts = foundrepo.url.split("/repos/")[1].split("/");
-        setOwner(parts[0]);
+        const [owner] = foundrepo.fullName.split("/");
+        setOwner(owner);
       } catch (err: any) {
         console.log("Failed to get the repo name", err);
       }
