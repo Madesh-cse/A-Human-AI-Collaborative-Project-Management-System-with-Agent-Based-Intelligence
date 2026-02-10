@@ -10,6 +10,8 @@ import cookieParser from "cookie-parser"
 import appRouter from "./routes";
 import { conversationSocket } from "./socket/conversation.socket";
 import { socketAuth } from "./socketmiddlware";
+import { addOnlineUser } from "./socket/onlineusers";
+import { removeOnlineUser } from "./socket/onlineusers";
 
 const app = express();
 
@@ -42,12 +44,18 @@ io.use(socketAuth);
 app.set("io", io);
 
 io.on("connection", (socket)=>{
-  console.log("socket connect", socket.id)
+
+  const userId = socket.data.userId;
+
+  console.log("socket connect", socket.id, "userId", userId);
+
+  addOnlineUser(userId, socket.id)
 
   conversationSocket(io, socket)
 
   socket.on("disconnected",()=>{
-    console.log("socket disconnect", socket.id)
+    console.log("socket disconnect", socket.id);
+    removeOnlineUser(userId)
   })
 })
 
