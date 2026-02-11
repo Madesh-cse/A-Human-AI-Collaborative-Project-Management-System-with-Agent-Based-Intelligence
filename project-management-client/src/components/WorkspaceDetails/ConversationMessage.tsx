@@ -34,6 +34,7 @@ const getDayLabel = (dateString: string) => {
 
 function ConversationMessage() {
   const { dmId } = useParams<{ dmId: string }>();
+  const {workspaceId} = useParams<{workspaceId: string}>()
   const location = useLocation();
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -202,7 +203,7 @@ function ConversationMessage() {
       {/* Editor ONLY for Chat */}
       {activeTab === "chat" && (
         <div className="Editor-box">
-          <ChatInput conversationId={dmId!} />
+          <ChatInput conversationId={dmId!} workspaceId={workspaceId!} />
         </div>
       )}
 

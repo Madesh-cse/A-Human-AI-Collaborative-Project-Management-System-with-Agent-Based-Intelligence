@@ -27,9 +27,10 @@ function myKeyBindingFn(e: React.KeyboardEvent): string | null {
 }
 
 export default function ChatInput({
-  conversationId,
+  conversationId,workspaceId
 }: {
   conversationId: string;
+  workspaceId: string
 }) {
   const editorRef = useRef<Editor | null>(null);
   const [editorState, setEditorState] = useState(EditorState.createEmpty());
@@ -90,6 +91,7 @@ export default function ChatInput({
     socket.emit("send-message", {
       conversationId,
       text,
+      workspaceId
     });
 
     // THIS IS THE FIX:
