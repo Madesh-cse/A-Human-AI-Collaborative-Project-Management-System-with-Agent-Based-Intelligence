@@ -3,9 +3,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { IoIosSearch } from "react-icons/io";
 import { BsThreeDotsVertical } from "react-icons/bs";
-import ChatInput from "../../Editor/SlateEditor";
 import { FaRegStar } from "react-icons/fa";
+import ChatInput from "../../Editor/SlateEditor";
 import { getSocket } from "../../Socket/Socket";
+import { useNotifications } from "../../context/NotificationContext";
+import TaskPanel from "../Task/TaskPanel";
 
 interface Message {
   _id: string;
@@ -21,19 +23,13 @@ const getDayLabel = (dateString: string) => {
   const msgDate = new Date(dateString);
   const today = new Date();
 
-  const isToday = msgDate.toDateString() === today.toDateString();
+  if (msgDate.toDateString() === today.toDateString()) return "Today";
 
   const yesterday = new Date();
   yesterday.setDate(today.getDate() - 1);
+  if (msgDate.toDateString() === yesterday.toDateString()) return "Yesterday";
 
-  const isYesterday = msgDate.toDateString() === yesterday.toDateString();
-
-  if (isToday) return "Today";
-  if (isYesterday) return "Yesterday";
-
-  return msgDate.toLocaleDateString("en-US", {
-    weekday: "long",
-  });
+  return msgDate.toLocaleDateString("en-US", { weekday: "long" });
 };
 
 function ConversationMessage() {
@@ -42,68 +38,52 @@ function ConversationMessage() {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   const [dmName, setDmName] = useState<string | null>(
-    location.state?.dmName ?? null,
+    location.state?.dmName ?? null
   );
 
   const [messages, setMessages] = useState<Message[]>([]);
+  const [activeTab, setActiveTab] = useState<"chat" | "task">("chat");
 
-  // Fetch DM name
+  const { unreadCount, markallRead } = useNotifications();
+
+  /* Fetch DM Name */
   useEffect(() => {
     if (dmName || !dmId) return;
 
     const fetchDM = async () => {
-      try {
-        const token = localStorage.getItem("userAuthToken");
-
-        const res = await axios.get(
-          `http://localhost:5000/api/conversation/${dmId}`,
-          {
-            headers: { Authorization: `Bearer ${token}` },
-            withCredentials: true,
-          },
-        );
-
-        setDmName(res.data.name);
-      } catch (err) {
-        console.error("Failed to fetch DM name", err);
-      }
+      const token = localStorage.getItem("userAuthToken");
+      const res = await axios.get(
+        `http://localhost:5000/api/conversation/${dmId}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setDmName(res.data.name);
     };
 
     fetchDM();
   }, [dmId, dmName]);
 
-  // Fetch previous messages
+  /* Fetch Previous Messages */
   useEffect(() => {
     if (!dmId) return;
 
     const fetchMessage = async () => {
-      try {
-        const token = localStorage.getItem("userAuthToken");
-
-        const MessageRes = await axios.get(
-          `http://localhost:5000/api/message/${dmId}`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          },
-        );
-
-        setMessages(MessageRes.data.messages);
-      } catch (err) {
-        console.error("Failed to fetch messages", err);
-      }
+      const token = localStorage.getItem("userAuthToken");
+      const res = await axios.get(
+        `http://localhost:5000/api/message/${dmId}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setMessages(res.data.messages);
     };
 
     fetchMessage();
   }, [dmId]);
 
-  // Socket real-time messages
+  /* Socket Live Messages */
   useEffect(() => {
     if (!dmId) return;
 
     const socket = getSocket();
-    if(!socket) return;
+    if (!socket) return;
 
     socket.emit("join-conversation", dmId);
 
@@ -116,34 +96,32 @@ function ConversationMessage() {
     };
   }, [dmId]);
 
-  // Auto scroll
+  /* Auto Scroll */
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // Group messages by day
+  /* Group Messages */
   const groupedMessages = useMemo(() => {
     return messages.reduce((groups: any, msg) => {
       const day = getDayLabel(msg.createdAt);
-
       if (!groups[day]) groups[day] = [];
       groups[day].push(msg);
-
       return groups;
     }, {});
   }, [messages]);
 
   return (
     <div className="chat-container">
+      
+      {/* Header */}
       <div className="chat-header-flex">
         <div className="chat-header-name">
           <p>
-            <span>
-              <FaRegStar />
-            </span>{" "}
-            {dmName}
+            <FaRegStar /> {dmName}
           </p>
         </div>
+
         <div className="chat-header-logo">
           <div className="icon-box">
             <IoIosSearch />
@@ -153,40 +131,81 @@ function ConversationMessage() {
           </div>
         </div>
       </div>
-      <div className="chat-body">
-        {Object.entries(groupedMessages).map(([day, msgs]: any) => (
-          <div key={day} className="day-group">
-            <div className="day-divider">
-              <span>{day}</span>
-            </div>
-            {msgs.map((msg: Message) => (
-              <div key={msg._id} className="slack-message">
-                <div className="avatar">
-                  {msg.sender.name.charAt(0).toUpperCase()}
+
+      {/* Tabs BELOW HEADER */}
+      <div className="chat-tabs">
+        <button
+          className={`tab-btn ${activeTab === "chat" ? "active" : ""}`}
+          onClick={() => setActiveTab("chat")}
+        >
+          💬 Conversation
+        </button>
+
+        <button
+          className={`tab-btn ${activeTab === "task" ? "active" : ""}`}
+          onClick={() => {
+            setActiveTab("task");
+            markallRead();
+          }}
+        >
+          ✅ Tasks
+          {unreadCount > 0 && (
+            <span className="task-badge">{unreadCount}</span>
+          )}
+        </button>
+      </div>
+
+      {/* Body */}
+      <div className="chat-body-wrapper">
+        {activeTab === "chat" ? (
+          <div className="chat-body">
+            {Object.entries(groupedMessages).map(([day, msgs]: any) => (
+              <div key={day} className="day-group">
+                <div className="day-divider">
+                  <span>{day}</span>
                 </div>
 
-                <div className="message-content">
-                  <div className="message-header">
-                    <span className="username">{msg.sender.name}</span>
-                    <span className="timestamp">
-                      {new Date(msg.createdAt).toLocaleTimeString([], {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </span>
+                {msgs.map((msg: Message) => (
+                  <div key={msg._id} className="slack-message">
+                    <div className="avatar">
+                      {msg.sender.name.charAt(0).toUpperCase()}
+                    </div>
+
+                    <div className="message-content">
+                      <div className="message-header">
+                        <span className="username">
+                          {msg.sender.name}
+                        </span>
+                        <span className="timestamp">
+                          {new Date(msg.createdAt).toLocaleTimeString([], {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </span>
+                      </div>
+
+                      <div className="message-text">
+                        {msg.text}
+                      </div>
+                    </div>
                   </div>
-
-                  <div className="message-text">{msg.text}</div>
-                </div>
+                ))}
               </div>
             ))}
+            <div ref={bottomRef} />
           </div>
-        ))}
-        <div ref={bottomRef} />
+        ) : (
+          <TaskPanel />
+        )}
       </div>
-      <div className="Editor-box">
-        <ChatInput conversationId={dmId!} />
-      </div>
+
+      {/* Editor ONLY for Chat */}
+      {activeTab === "chat" && (
+        <div className="Editor-box">
+          <ChatInput conversationId={dmId!} />
+        </div>
+      )}
+
     </div>
   );
 }
