@@ -53,7 +53,7 @@ io.on("connection", (socket)=>{
 
   conversationSocket(io, socket)
 
-  socket.on("disconnected",()=>{
+  socket.on("disconnect",()=>{
     console.log("socket disconnect", socket.id);
     removeOnlineUser(userId)
   })
