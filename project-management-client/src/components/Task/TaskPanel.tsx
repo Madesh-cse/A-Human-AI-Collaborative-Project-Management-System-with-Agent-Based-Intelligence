@@ -5,19 +5,30 @@ const TaskPanel = () => {
 
   return (
     <div className="task-panel">
-      <h3>📝 Assigned Tasks</h3>
+      <div className="task-panel-header">
+        <h3>📝 Assigned Tasks</h3>
+        <span className="task-count">{notifications.length}</span>
+      </div>
 
-      {notifications.length === 0 && (
-        <p className="empty">No tasks assigned</p>
-      )}
+      <div className="task-list">
+        {notifications.length === 0 && (
+          <p className="empty">No tasks assigned</p>
+        )}
 
-      {notifications.map((task) => (
-        <div key={task.id} className="task-card">
-          <h4>{task.title}</h4>
-          {task.description && <p>{task.description}</p>}
-          <span>{new Date(task.createdAt).toLocaleString()}</span>
-        </div>
-      ))}
+        {notifications.map((task) => (
+          <div key={task.id} className="task-card">
+            <div className="task-title">{task.title}</div>
+
+            {task.description && (
+              <div className="task-desc">{task.description}</div>
+            )}
+
+            <div className="task-meta">
+              <span>{new Date(task.createdAt).toLocaleString()}</span>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 };
