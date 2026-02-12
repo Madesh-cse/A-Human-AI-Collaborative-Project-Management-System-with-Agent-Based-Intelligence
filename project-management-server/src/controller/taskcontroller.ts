@@ -8,7 +8,7 @@ import User from "../model/user";
 export const createTaskFromMessage = async (
   req: Request,
   res: Response,
-  next: NextFunction
+  next: NextFunction,
 ) => {
   try {
     const { message, workspaceId } = req.body;
@@ -27,7 +27,9 @@ export const createTaskFromMessage = async (
     // 🧠 Run AI Graph
     const aiResult = await runTaskGraph(cleanMessage);
 
-    const { title, assignedToName, dueDate } = aiResult;
+    console.log("🧠 AI RESULT:", aiResult);
+
+    const { title, assignedToName, dueDate, priority } = aiResult;
 
     if (!assignedToName) {
       return res.status(400).json({
@@ -36,15 +38,21 @@ export const createTaskFromMessage = async (
       });
     }
 
+    const normalizedName = assignedToName.toLowerCase().trim();
+
     // 🔍 Find userId using extracted name
     const assignedUser = await User.findOne({
-      name: new RegExp(`^${assignedToName}$`, "i"),
+      $or: [
+        { name: new RegExp(`^${assignedToName}$`, "i") },
+        { username: new RegExp(`^${assignedToName}$`, "i") },
+        { email: { $regex: new RegExp(normalizedName, "i") } },
+      ],
     });
 
     if (!assignedUser) {
       return res.status(404).json({
         success: false,
-        message: `User '${assignedToName}' not found`,
+        message: `User '${normalizedName}' not found`,
       });
     }
 
@@ -54,16 +62,21 @@ export const createTaskFromMessage = async (
       description: cleanMessage,
       assignedTo: assignedUser._id,
       dueDate,
+      priority: priority || "NORMAL",
       workspaceId,
       createdBy: req.user?.id,
     });
+
+    console.log("🔥 Assigned User Found:", assignedUser.name);
+    console.log("🔥 AI Title:", title);
+    console.log("🔥 AI DueDate:", dueDate);
+    console.log("🔥 AI Priority:", priority);
 
     // 🔔 Socket notification
     const socketId = getUserSocket(assignedUser._id.toString());
 
     console.log("🔥 Assigned User:", assignedUser.name);
     console.log("🔥 Socket ID:", socketId);
-
 
     if (socketId) {
       io.to(socketId).emit("task:new", {
