@@ -1,5 +1,5 @@
 import React, { createContext, useEffect, useState } from "react";
-import { getSocket } from "../Socket/Socket";
+import { connectSocket } from "../Socket/Socket";
 import toast from "react-hot-toast"
 import { useContext } from "react";
 
@@ -28,12 +28,13 @@ export const NotificationProvider: React.FC<{children:React.ReactNode}> = ({chil
     const [unreadCount,setunreadCount] = useState(0);
 
     useEffect(()=>{
-        const socket = getSocket();
-        if(!socket){
-            return
-        }
+        const token = localStorage.getItem("userAuthToken");
+        if (!token) return;
+
+        const socket = connectSocket(token);
 
         const handler = (data:{message: string, task:TaskNotification})=>{
+            console.log("🔥 Notification:", data);
             toast.success(data.message);
             setnotification((prev)=>[data.task, ...prev]);
             setunreadCount((prev)=>prev + 1);
