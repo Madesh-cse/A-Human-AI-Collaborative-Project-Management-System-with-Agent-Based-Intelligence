@@ -12,13 +12,16 @@ import WorkSpaceSettings from './components/WorkspaceDetails/WorkSpaceSettings'
 import GitHubIntegration from './components/GitHub-Integration/GitHubIntegration'
 import SelectRepo from './components/GitHub-Integration/SelectRepo'
 import GitHubRepoActivity from './components/GitHub-Integration/GitHubRepoActivity'
-import { getSocket } from './Socket/Socket'
+import { connectSocket } from './Socket/Socket'
 import { useEffect } from 'react'
 
 function App() {
   useEffect(() => {
-    const socket = getSocket();
-    if(!socket) return
+    const token = localStorage.getItem("userAuthToken");
+    if(!token) {
+      return
+    }
+    const socket = connectSocket(token)
     socket.on("connect", () => {
       console.log("🟢 Connected to socket:", socket.id);
     });

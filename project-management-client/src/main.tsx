@@ -12,7 +12,8 @@ createRoot(document.getElementById('root')!).render(
     <BrowserRouter>
     <NotificationProvider>
       <App />
-       <Toaster
+    </NotificationProvider>
+    <Toaster
           position="top-right"
           reverseOrder={false}
           toastOptions={{
@@ -23,7 +24,6 @@ createRoot(document.getElementById('root')!).render(
             },
           }}
         />
-    </NotificationProvider>
     </BrowserRouter>
   </StrictMode>,
 )
