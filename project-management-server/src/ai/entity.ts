@@ -13,15 +13,18 @@ function cleanName(name: string) {
 }
 
 export function extractEntities(message: string) {
-  let text = message.toLowerCase();
 
-  const doc = nlp(text);
+  // 🔥 1️⃣ Remove starting slash but KEEP original casing
+  const cleanedMessage = message.replace(/^\/+/, "").trim();
+
+  const doc = nlp(cleanedMessage); // ✅ DO NOT lowercase here
   let assignedToName: string | null = null;
 
   // ===============================
-  // 1️⃣ NLP PERSON DETECTION
+  // 2️⃣ NLP PERSON DETECTION
   // ===============================
   const people = doc.people().out("array");
+
   if (people.length) {
     const candidate = cleanName(people[0]);
     if (!STOP_WORDS.includes(candidate)) {
@@ -30,24 +33,41 @@ export function extractEntities(message: string) {
   }
 
   // ===============================
-  // 2️⃣ REMOVE DATE PHRASES BEFORE REGEX
+  // 3️⃣ FIRST WORD NAME DETECTION (Slack-like)
   // ===============================
+  if (!assignedToName) {
+    const firstWord = cleanedMessage.split(" ")[0];
+
+    if (
+      firstWord &&
+      firstWord[0] === firstWord[0].toUpperCase() &&
+      !STOP_WORDS.includes(firstWord.toLowerCase())
+    ) {
+      assignedToName = cleanName(firstWord);
+    }
+  }
+
+  // ===============================
+  // 4️⃣ LOWERCASE FOR REGEX MATCHING
+  // ===============================
+  let text = cleanedMessage.toLowerCase();
+
   text = text.replace(
     /\b(today|tomorrow|tonight|next\s+\w+|monday|tuesday|wednesday|thursday|friday|saturday|sunday|before|after)\b/g,
     ""
   );
 
   // ===============================
-  // 3️⃣ SMART USER PATTERNS (CONTEXT BASED)
+  // 5️⃣ SMART USER PATTERNS
   // ===============================
   if (!assignedToName) {
     const patterns = [
       /\bassign\s+to\s+(\w+)/,
       /\bassign\s+(\w+)/,
-      /\bfor\s+(\w+)/,
       /\b@(\w+)/,
+      /\bfor\s+(\w+)/,
       /\bnotify\s+(\w+)/,
-      /\bto\s+(\w+)/,   // LAST fallback
+      /\bto\s+(\w+)/,
     ];
 
     for (const p of patterns) {
@@ -63,13 +83,12 @@ export function extractEntities(message: string) {
   }
 
   // ===============================
-  // 4️⃣ TITLE CLEANING
+  // 6️⃣ CLEAN TITLE
   // ===============================
-  let title = message
-    .replace(/^\/+/g, "")
+  let title = cleanedMessage
     .replace(/@(\w+)/g, "")
-    .replace(/\b(assign|assigned|notify|to|for|by)\b\s+\w+/g, "")
-    .replace(/\b(today|tomorrow|tonight|next\s+\w+|before|after)\b/g, "")
+    .replace(/\b(assign|assigned|notify|to|for|by)\b\s+\w+/gi, "")
+    .replace(/\b(today|tomorrow|tonight|next\s+\w+|before|after)\b/gi, "")
     .trim();
 
   if (!title) title = "New Task";

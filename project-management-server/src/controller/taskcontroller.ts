@@ -5,6 +5,7 @@ import { getUserSocket } from "../socket/onlineusers";
 import { runTaskGraph } from "../ai/task.graph";
 import User from "../model/user";
 
+// create a Task
 export const createTaskFromMessage = async (
   req: Request,
   res: Response,
@@ -13,7 +14,6 @@ export const createTaskFromMessage = async (
   try {
     const { message, workspaceId } = req.body;
 
-    // 🔹 Only trigger AI if message starts with /
     if (!message.startsWith("/")) {
       return res.status(200).json({
         success: true,
@@ -24,7 +24,7 @@ export const createTaskFromMessage = async (
 
     const cleanMessage = message.slice(1);
 
-    // 🧠 Run AI Graph
+    // Run AI Graph
     const aiResult = await runTaskGraph(cleanMessage);
 
     console.log("🧠 AI RESULT:", aiResult);
@@ -56,13 +56,13 @@ export const createTaskFromMessage = async (
       });
     }
 
-    // 💾 Create task in DB
     const task = await TaskschemaData.create({
       title,
       description: cleanMessage,
       assignedTo: assignedUser._id,
       dueDate,
       priority: priority || "NORMAL",
+      status: "pending",
       workspaceId,
       createdBy: req.user?.id,
     });
@@ -72,7 +72,6 @@ export const createTaskFromMessage = async (
     console.log("🔥 AI DueDate:", dueDate);
     console.log("🔥 AI Priority:", priority);
 
-    // 🔔 Socket notification
     const socketId = getUserSocket(assignedUser._id.toString());
 
     console.log("🔥 Assigned User:", assignedUser.name);
@@ -98,6 +97,62 @@ export const createTaskFromMessage = async (
       success: false,
       message: "AI task creation failed",
       error: err.message,
+    });
+  }
+};
+
+// Accept or Reject the task
+export const UpdateTaskStatus = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { taskId } = req.params;
+    const { status } = req.body;
+
+    if (!["accepted", "rejected", "in-progress", "completed"].includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid status value",
+      });
+    }
+
+    const task = await TaskschemaData.findById(taskId);
+    if (!task) {
+      return res.status(404).json({ message: "Task is not found" });
+    }
+
+    console.log("Assigned:", task.assignedTo.toString());
+console.log("Current:", req.user?.id);
+
+
+    // only the assigned user can update the task
+    if (task.assignedTo.toString() !== req.user?.id.toString()) {
+      return res.status(403).json({ message: "Not authorized" });
+    }
+    task.status = status;
+    await task.save();
+
+    console.log("🔥 Task status updated:", task.title, status);
+
+    // notify the creator
+    const creatorSocket = getUserSocket(task.createdBy.toString());
+    if (creatorSocket) {
+      io.to(creatorSocket).emit("task:updated", {
+        message: `Task ${status}`,
+        task,
+      });
+    }
+    return res.json({
+      success: true,
+      task,
+    });
+  } catch (err: any) {
+    console.error("Update Task Status Error:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update task status",
     });
   }
 };
