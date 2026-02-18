@@ -1,61 +1,99 @@
-import React, { createContext, useEffect, useState } from "react";
+import React, { createContext, useEffect, useState, useContext } from "react";
 import { connectSocket } from "../Socket/Socket";
-import toast from "react-hot-toast"
-import { useContext } from "react";
+import toast from "react-hot-toast";
 
- // create a structure interface of task notification
- export interface TaskNotification{
-    id:string
-    title: string;
-    description: string;
-    assignedTo: string;
-    createdAt: string
- }
+export interface TaskNotification {
+  _id: string;
+  title: string;
+  description: string;
+  assignedTo: string;
+  createdAt: string;
+  status: "pending" | "accepted" | "rejected" | "in-progress" | "completed";
+}
 
- // Have TaskNotification Context in a Global Application
- interface TaskNotificationContext{
-    notifications: TaskNotification[];
-    unreadCount: number;
-    markallRead:()=>void;
- }
+interface TaskNotificationContext {
+  notifications: TaskNotification[];
+  unreadCount: number;
+  markAllRead: () => void;
+  removeNotification: (taskId: string) => void;
+}
 
- // create context 
 const NotificationContext = createContext<TaskNotificationContext | null>(null);
 
-export const NotificationProvider: React.FC<{children:React.ReactNode}> = ({children,})=>{
-    // create a state varaible for a handle notification and readcount
-    const[notifications,setnotification] = useState<TaskNotification[]>([]);
-    const [unreadCount,setunreadCount] = useState(0);
+export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
 
-    useEffect(()=>{
-        const token = localStorage.getItem("userAuthToken");
-        if (!token) return;
+  const [notifications, setNotifications] = useState<TaskNotification[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
 
-        const socket = connectSocket(token);
+  useEffect(() => {
+    const token = localStorage.getItem("userAuthToken");
+    if (!token) return;
 
-        const handler = (data:{message: string, task:TaskNotification})=>{
-            console.log("🔥 Notification:", data);
-            toast.success(data.message);
-            setnotification((prev)=>[data.task, ...prev]);
-            setunreadCount((prev)=>prev + 1);
-        };
-        socket.on("task:new", handler);
+    const socket = connectSocket(token);
 
-        // cleanup the socket
-        return()=>{
-            socket.off("task:new", handler)
-        }
-    },[])
+    // 🔔 New Task
+    const newTaskHandler = (data: { message: string; task: TaskNotification }) => {
+      toast.success(data.message);
 
-    const markallRead = ()=> setunreadCount(0);
-    return(
-        <NotificationContext.Provider value={{notifications,unreadCount,markallRead}}>
-            {children}
-        </NotificationContext.Provider>
-    )
+      setNotifications((prev) => {
+        const exists = prev.find((t) => t._id === data.task._id);
+        if (exists) return prev;
+        return [data.task, ...prev];
+      });
+
+      setUnreadCount((prev) => prev + 1);
+    };
+
+    // 🔄 Task Updated
+    const updateHandler = (data: { task: TaskNotification }) => {
+      setNotifications((prev) =>
+        prev.map((task) =>
+          task._id === data.task._id
+            ? { ...task, status: data.task.status }
+            : task
+        )
+      );
+
+      // Remove if completed or rejected
+      if (
+        data.task.status === "completed" ||
+        data.task.status === "rejected"
+      ) {
+        setNotifications((prev) =>
+          prev.filter((task) => task._id !== data.task._id)
+        );
+        setUnreadCount((prev) => (prev > 0 ? prev - 1 : 0));
+      }
+    };
+
+    socket.on("task:new", newTaskHandler);
+    socket.on("task:updated", updateHandler);
+
+    return () => {
+      socket.off("task:new", newTaskHandler);
+      socket.off("task:updated", updateHandler);
+    };
+  }, []);
+
+  const removeNotification = (taskId: string) => {
+    setNotifications((prev) =>
+      prev.filter((task) => task._id !== taskId)
+    );
+    setUnreadCount((prev) => (prev > 0 ? prev - 1 : 0));
+  };
+
+  const markAllRead = () => setUnreadCount(0);
+
+  return (
+    <NotificationContext.Provider
+      value={{ notifications, unreadCount, markAllRead, removeNotification }}
+    >
+      {children}
+    </NotificationContext.Provider>
+  );
 };
-
-// create a custome hook
 
 export const useNotifications = () => {
   const ctx = useContext(NotificationContext);
