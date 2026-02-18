@@ -45,7 +45,7 @@ function ConversationMessage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [activeTab, setActiveTab] = useState<"chat" | "task">("chat");
 
-  const { unreadCount, markallRead } = useNotifications();
+  const { unreadCount, markAllRead } = useNotifications();
 
   /* Fetch DM Name */
   useEffect(() => {
@@ -146,7 +146,7 @@ function ConversationMessage() {
           className={`tab-btn ${activeTab === "task" ? "active" : ""}`}
           onClick={() => {
             setActiveTab("task");
-            markallRead();
+            markAllRead();
           }}
         >
           ✅ Tasks
