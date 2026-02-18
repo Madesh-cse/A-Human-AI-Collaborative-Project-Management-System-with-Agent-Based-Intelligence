@@ -20,7 +20,6 @@ export const conversationSocket = (io: Server, socket: Socket) => {
   socket.on("send-message", async (data) => {
     const { conversationId, text, workspaceId } = data;
     const senderId = socket.data.userId;
-
     // Token from socket handshake (VERY IMPORTANT)
     const token = socket.handshake.auth?.token;
 
