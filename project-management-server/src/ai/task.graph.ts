@@ -3,53 +3,67 @@ import { extractEntities } from "./entity";
 import { extractTime } from "./time";
 import { extractPriority } from "./priority";
 
-//  Define the Graph State
 const GraphState = Annotation.Root({
   message: Annotation<string>(),
   title: Annotation<string>(),
   assignedToName: Annotation<string | null>(),
   dueDate: Annotation<string | null>(),
-  priority: Annotation<string | null>()
+  priority: Annotation<string>(),
+  confidence: Annotation<number>()
 });
 
-//  Extract the Type for use in node functions
 type GraphStateType = typeof GraphState.State;
 
 export async function runTaskGraph(message: string) {
-  // Create StateGraph - pass GraphState directly
+
   const workflow = new StateGraph(GraphState)
-    // 3. Add 'entity' node
-    .addNode("entity", async (state: GraphStateType) => {
+
+    // ENTITY NODE
+    .addNode("entityNode", async (state: GraphStateType) => {
       const data = await extractEntities(state.message);
       return {
         title: data.title,
         assignedToName: data.assignedToName ?? null,
       };
     })
-    //  Add 'time' node
-    .addNode("time", async (state: GraphStateType) => {
+
+    // TIME NODE
+    .addNode("timeNode", async (state: GraphStateType) => {
       const date = await extractTime(state.message);
-      return {
-        dueDate: date ?? null,
-      };
+      return { dueDate: date ?? null };
     })
-    .addNode("priorityNode", (state)=>({
+
+    // PRIORITY NODE
+    .addNode("priorityNode", (state: GraphStateType) => ({
       priority: extractPriority(state.message)
     }))
-    //  Define edges using START and END constants
-    .addEdge(START, "entity")
-    .addEdge("entity", "time")
-    .addEdge("time","priorityNode")
-    .addEdge("priorityNode", END);
 
-  //  Compile and Invoke
+    // CONFIDENCE NODE (Enterprise Feature)
+    .addNode("confidenceNode", (state: GraphStateType) => {
+      let score = 0;
+
+      if (state.title) score += 0.3;
+      if (state.assignedToName) score += 0.3;
+      if (state.dueDate) score += 0.2;
+      if (state.priority !== "NORMAL") score += 0.2;
+
+      return { confidence: score };
+    })
+
+    .addEdge(START, "entityNode")
+    .addEdge("entityNode", "timeNode")
+    .addEdge("timeNode", "priorityNode")
+    .addEdge("priorityNode", "confidenceNode")
+    .addEdge("confidenceNode", END);
+
   const app = workflow.compile();
-  
+
   return app.invoke({
     message,
     title: "",
     assignedToName: null,
     dueDate: null,
-    priority:null
+    priority: "NORMAL",
+    confidence: 0
   });
 }

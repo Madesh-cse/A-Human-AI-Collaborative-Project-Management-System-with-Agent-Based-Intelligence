@@ -1,97 +1,126 @@
 import nlp from "compromise";
 
-// Words that should NEVER be usernames
-const STOP_WORDS = [
+const STOP_WORDS = new Set([
   "today","tomorrow","tonight","monday","tuesday","wednesday","thursday",
   "friday","saturday","sunday","week","month","year",
   "before","after","next","last","soon","later",
-  "fix","bug","task","issue","deploy","build","update","login","payment","api","create","notify"
-];
+  "fix","bug","task","issue","deploy","build","update",
+  "login","payment","api","create","notify",
+  "some","users","client","team","guys"
+]);
 
 function cleanName(name: string) {
   return name.replace(/[^a-zA-Z]/g, "").toLowerCase();
 }
 
-export function extractEntities(message: string) {
+function isValidUser(candidate: string) {
+  return (
+    candidate &&
+    candidate.length > 2 &&
+    !STOP_WORDS.has(candidate)
+  );
+}
 
-  // 🔥 1️⃣ Remove starting slash but KEEP original casing
-  const cleanedMessage = message.replace(/^\/+/, "").trim();
+/**
+ * 1️⃣ Slack-style @mention (Highest confidence)
+ */
+function extractMention(text: string): string | null {
+  const mention = text.match(/\B@([a-zA-Z0-9_]+)/);
+  if (!mention) return null;
 
-  const doc = nlp(cleanedMessage); // ✅ DO NOT lowercase here
-  let assignedToName: string | null = null;
+  const candidate = cleanName(mention[1]);
+  return isValidUser(candidate) ? candidate : null;
+}
 
-  // ===============================
-  // 2️⃣ NLP PERSON DETECTION
-  // ===============================
+/**
+ * 2️⃣ Greeting-based extraction
+ * Example: "Hey Mani,", "Hi Arjun"
+ */
+function extractGreetingName(text: string): string | null {
+  const match = text.match(/^(hey|hi|hello)\s+([a-zA-Z]+)/i);
+  if (!match) return null;
+
+  const candidate = cleanName(match[2]);
+  return isValidUser(candidate) ? candidate : null;
+}
+
+/**
+ * 3️⃣ NLP Person detection (compromise)
+ */
+function extractPersonUsingNLP(message: string): string | null {
+  const doc = nlp(message);
   const people = doc.people().out("array");
 
-  if (people.length) {
-    const candidate = cleanName(people[0]);
-    if (!STOP_WORDS.includes(candidate)) {
-      assignedToName = candidate;
+  if (!people.length) return null;
+
+  const candidate = cleanName(people[0]);
+  return isValidUser(candidate) ? candidate : null;
+}
+
+/**
+ * 4️⃣ Strong assignment patterns only
+ */
+function extractAssignmentPattern(text: string): string | null {
+  const patterns = [
+    /\bassign(?:ed)?\s+(?:to\s+)?([a-zA-Z]+)/,
+    /\bnotify\s+([a-zA-Z]+)/,
+  ];
+
+  for (const pattern of patterns) {
+    const match = text.match(pattern);
+    if (match) {
+      const candidate = cleanName(match[1]);
+      if (isValidUser(candidate)) return candidate;
     }
   }
 
-  // ===============================
-  // 3️⃣ FIRST WORD NAME DETECTION (Slack-like)
-  // ===============================
-  if (!assignedToName) {
-    const firstWord = cleanedMessage.split(" ")[0];
+  return null;
+}
 
-    if (
-      firstWord &&
-      firstWord[0] === firstWord[0].toUpperCase() &&
-      !STOP_WORDS.includes(firstWord.toLowerCase())
-    ) {
-      assignedToName = cleanName(firstWord);
-    }
-  }
+/**
+ * 5️⃣ First word detection fallback
+ */
+function extractFirstWordName(original: string): string | null {
+  const firstWord = original.split(/[ ,]/)[0];
 
-  // ===============================
-  // 4️⃣ LOWERCASE FOR REGEX MATCHING
-  // ===============================
-  let text = cleanedMessage.toLowerCase();
+  if (!firstWord) return null;
 
-  text = text.replace(
-    /\b(today|tomorrow|tonight|next\s+\w+|monday|tuesday|wednesday|thursday|friday|saturday|sunday|before|after)\b/g,
-    ""
-  );
+  const candidate = cleanName(firstWord);
 
-  // ===============================
-  // 5️⃣ SMART USER PATTERNS
-  // ===============================
-  if (!assignedToName) {
-    const patterns = [
-      /\bassign\s+to\s+(\w+)/,
-      /\bassign\s+(\w+)/,
-      /\b@(\w+)/,
-      /\bfor\s+(\w+)/,
-      /\bnotify\s+(\w+)/,
-      /\bto\s+(\w+)/,
-    ];
+  return isValidUser(candidate) ? candidate : null;
+}
 
-    for (const p of patterns) {
-      const match = text.match(p);
-      if (match) {
-        const candidate = cleanName(match[1]);
-        if (!STOP_WORDS.includes(candidate)) {
-          assignedToName = candidate;
-          break;
-        }
-      }
-    }
-  }
-
-  // ===============================
-  // 6️⃣ CLEAN TITLE
-  // ===============================
-  let title = cleanedMessage
-    .replace(/@(\w+)/g, "")
-    .replace(/\b(assign|assigned|notify|to|for|by)\b\s+\w+/gi, "")
+/**
+ * 6️⃣ Clean title properly
+ */
+function cleanTitle(message: string) {
+  return message
+    .replace(/\B@[a-zA-Z0-9_]+/g, "")
+    .replace(/^(hey|hi|hello)\s+[a-zA-Z]+,?/i, "")
+    .replace(/\b(assign|assigned|notify)\b\s+[a-zA-Z]+/gi, "")
     .replace(/\b(today|tomorrow|tonight|next\s+\w+|before|after)\b/gi, "")
-    .trim();
+    .replace(/\s+/g, " ")
+    .trim() || "New Task";
+}
 
-  if (!title) title = "New Task";
+/**
+ * 🚀 MAIN ENTERPRISE EXTRACTOR
+ */
+export function extractEntities(message: string) {
+  const original = message.replace(/^\/+/, "").trim();
+  const lower = original.toLowerCase();
+
+  let assignedToName: string | null = null;
+
+  // Proper priority order
+  assignedToName =
+    extractMention(original) ||
+    extractGreetingName(original) ||     // 🔥 NEW
+    extractPersonUsingNLP(original) ||
+    extractAssignmentPattern(lower) ||
+    extractFirstWordName(original);
+
+  const title = cleanTitle(original);
 
   return {
     title,

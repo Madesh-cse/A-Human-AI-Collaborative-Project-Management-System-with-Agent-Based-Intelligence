@@ -1,9 +1,17 @@
-export function extractPriority(msg: string) {
-  msg = msg.toLowerCase();
+const PRIORITY_RULES = [
+  { level: "HIGH", keywords: ["urgent", "asap", "immediately", "critical", "blocker", "p1", "high priority"] },
+  { level: "MEDIUM", keywords: ["medium", "normal priority", "p2"] },
+  { level: "LOW", keywords: ["low", "minor", "whenever", "not urgent", "p3"] },
+];
 
-  if (msg.includes("urgent") || msg.includes("high priority")) return "HIGH";
-  if (msg.includes("medium")) return "MEDIUM";
-  if (msg.includes("low")) return "LOW";
+export function extractPriority(message: string): "HIGH" | "MEDIUM" | "LOW" | "NORMAL" {
+  const text = message.toLowerCase();
+
+  for (const rule of PRIORITY_RULES) {
+    if (rule.keywords.some(keyword => text.includes(keyword))) {
+      return rule.level as any;
+    }
+  }
 
   return "NORMAL";
 }
