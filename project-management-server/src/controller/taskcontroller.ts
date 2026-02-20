@@ -5,6 +5,14 @@ import { getUserSocket } from "../socket/onlineusers";
 import { runTaskGraph } from "../ai/task.graph";
 import User from "../model/user";
 
+function escapeRegex(text: string) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function normalizeName(name: string) {
+  return name.replace(/^@/, "").trim().toLowerCase();
+}
+
 // create a Task
 export const createTaskFromMessage = async (
   req: Request,
@@ -36,6 +44,12 @@ export const createTaskFromMessage = async (
         success: false,
         message: "Could not detect assigned user",
       });
+    }
+    if(!priority){
+      return res.status(400).json({
+        success:false,
+        message:"deadline is required for task scheduling"
+      })
     }
 
     const normalizedName = assignedToName.toLowerCase().trim();
@@ -109,9 +123,11 @@ export const UpdateTaskStatus = async (
 ) => {
   try {
     const { taskId } = req.params;
-    const { status } = req.body;
+    const { status, reason } = req.body;
 
-    if (!["accepted", "rejected", "in-progress", "completed"].includes(status)) {
+    if (
+      !["accepted", "rejected", "in-progress", "completed"].includes(status)
+    ) {
       return res.status(400).json({
         success: false,
         message: "Invalid status value",
@@ -124,22 +140,43 @@ export const UpdateTaskStatus = async (
     }
 
     console.log("Assigned:", task.assignedTo.toString());
-console.log("Current:", req.user?.id);
-
+    console.log("Current:", req.user?.id);
 
     // only the assigned user can update the task
     if (task.assignedTo.toString() !== req.user?.id.toString()) {
       return res.status(403).json({ message: "Not authorized" });
     }
     task.status = status;
+
+    // If the task get rejected the reason has to be get the client or user
+    if (status === "rejected") {
+      if(!reason || reason.trim()===""){
+        return res.status(400).json({
+          success: false,
+          message:"Rejection reason required"
+        })
+      }
+      task.rejectionReason = {
+        reason: reason || "No Reason Found",
+        rejectedAt: new Date(),
+      };
+    }
     await task.save();
 
-    console.log("🔥 Task status updated:", task.title, status);
+    console.log(" Task status updated:", task.title, status);
 
     // notify the creator
     const creatorSocket = getUserSocket(task.createdBy.toString());
     if (creatorSocket) {
       io.to(creatorSocket).emit("task:updated", {
+        message: `Task ${status}`,
+        task,
+      });
+    }
+    // notify assigned user ALSO
+    const assignedSocket = getUserSocket(task.assignedTo.toString());
+    if (assignedSocket) {
+      io.to(assignedSocket).emit("task:updated", {
         message: `Task ${status}`,
         task,
       });

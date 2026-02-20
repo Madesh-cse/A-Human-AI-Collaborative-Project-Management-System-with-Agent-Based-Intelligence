@@ -28,11 +28,25 @@ const TaskSchema = new Schema(
     },
     dueDate: {
       type: Date,
+      required: true,
+    },
+    priority: {
+      type: String,
+      enum: ["LOW", "NORMAL", "HIGH", "URGENT"],
+      default: "NORMAL",
     },
     status: {
       type: String,
       enum: ["pending", "accepted", "rejected", "in-progress", "completed"],
       default: "pending",
+    },
+    rejectionReason: {
+      reason: {
+        type: String,
+      },
+      rejectedAt: {
+        type: String,
+      },
     },
   },
   {
