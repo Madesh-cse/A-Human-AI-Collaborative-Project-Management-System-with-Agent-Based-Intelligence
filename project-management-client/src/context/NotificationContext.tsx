@@ -8,6 +8,7 @@ export interface TaskNotification {
   description: string;
   assignedTo: string;
   createdAt: string;
+  dueDate: string;
   status: "pending" | "accepted" | "rejected" | "in-progress" | "completed";
 }
 
@@ -23,7 +24,6 @@ const NotificationContext = createContext<TaskNotificationContext | null>(null);
 export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-
   const [notifications, setNotifications] = useState<TaskNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
 
@@ -34,7 +34,10 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
     const socket = connectSocket(token);
 
     // 🔔 New Task
-    const newTaskHandler = (data: { message: string; task: TaskNotification }) => {
+    const newTaskHandler = (data: {
+      message: string;
+      task: TaskNotification;
+    }) => {
       toast.success(data.message);
 
       setNotifications((prev) => {
@@ -46,24 +49,26 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
       setUnreadCount((prev) => prev + 1);
     };
 
-    // 🔄 Task Updated
+    //  Task Updated
     const updateHandler = (data: { task: TaskNotification }) => {
-      setNotifications((prev) =>
-        prev.map((task) =>
+      setNotifications((prev) => {
+        const updated = prev.map((task) =>
           task._id === data.task._id
-            ? { ...task, status: data.task.status }
-            : task
-        )
-      );
-
-      // Remove if completed or rejected
-      if (
-        data.task.status === "completed" ||
-        data.task.status === "rejected"
-      ) {
-        setNotifications((prev) =>
-          prev.filter((task) => task._id !== data.task._id)
+            ? { ...task, ...data.task } // ✅ update everything
+            : task,
         );
+
+        if (
+          data.task.status === "completed" ||
+          data.task.status === "rejected"
+        ) {
+          return updated.filter((task) => task._id !== data.task._id);
+        }
+
+        return updated;
+      });
+
+      if (data.task.status === "completed" || data.task.status === "rejected") {
         setUnreadCount((prev) => (prev > 0 ? prev - 1 : 0));
       }
     };
@@ -78,9 +83,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   const removeNotification = (taskId: string) => {
-    setNotifications((prev) =>
-      prev.filter((task) => task._id !== taskId)
-    );
+    setNotifications((prev) => prev.filter((task) => task._id !== taskId));
     setUnreadCount((prev) => (prev > 0 ? prev - 1 : 0));
   };
 

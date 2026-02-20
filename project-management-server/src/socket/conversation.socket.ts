@@ -3,7 +3,6 @@ import Message from "../model/message";
 import axios from "axios";
 
 export const conversationSocket = (io: Server, socket: Socket) => {
-
   // 🏢 JOIN WORKSPACE
   socket.on("join-workspace", (workspaceId: string) => {
     socket.join(workspaceId);
@@ -20,23 +19,9 @@ export const conversationSocket = (io: Server, socket: Socket) => {
   socket.on("send-message", async (data) => {
     const { conversationId, text, workspaceId } = data;
     const senderId = socket.data.userId;
-    // Token from socket handshake (VERY IMPORTANT)
     const token = socket.handshake.auth?.token;
 
-    console.log("\n📩 Incoming Message:", text);
-    console.log("👤 Sender ID:", senderId);
-    console.log("🏢 Workspace:", workspaceId);
-    console.log("🔑 JWT:", token?.slice(0, 20), "...");
-
-    if (!senderId) {
-      console.log("❌ senderId missing — socketAuth failed");
-      return;
-    }
-
-    if (!workspaceId) {
-      console.log("❌ workspaceId missing from client payload");
-      return;
-    }
+    if (!senderId || !workspaceId) return;
 
     try {
       // 💾 Save message
@@ -48,34 +33,34 @@ export const conversationSocket = (io: Server, socket: Socket) => {
 
       const populatedMessage = await message.populate("sender", "name");
 
-      // 📡 Broadcast message to room
+      // 📡 Broadcast immediately (NON BLOCKING)
       io.to(conversationId).emit("recieve-message", populatedMessage);
 
-      console.log("📤 Message broadcasted");
-
-      // 🤖 AI TASK TRIGGER
+      // 🤖 AI Trigger (Async - Non blocking)
       if (text.startsWith("/")) {
         console.log("🤖 AI Trigger Detected");
 
-        try {
-          const aiRes = await axios.post(
+        axios
+          .post(
             "http://localhost:5000/api/task/create",
             { message: text, workspaceId },
             {
               headers: {
                 Authorization: `Bearer ${token}`,
               },
-              timeout: 8000
-            }
-          );
-
-          console.log("✅ AI Task Created:", aiRes.data?.task?.title || "OK");
-
-        } catch (err: any) {
-          console.error("❌ AI Task API Failed:", err?.response?.data || err.message);
-        }
+              timeout: 8000,
+            },
+          )
+          .then((aiRes) => {
+            console.log("✅ AI Task Created:", aiRes.data?.task?.title);
+          })
+          .catch((err) => {
+            console.error(
+              "❌ AI Task API Failed:",
+              err?.response?.data || err.message,
+            );
+          });
       }
-
     } catch (err: any) {
       console.error("❌ Message Save Failed:", err.message);
     }
