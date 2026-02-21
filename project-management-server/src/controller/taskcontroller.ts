@@ -4,6 +4,7 @@ import TaskschemaData from "../model/task";
 import { getUserSocket } from "../socket/onlineusers";
 import { runTaskGraph } from "../ai/task.graph";
 import User from "../model/user";
+import mongoose from "mongoose";
 
 function escapeRegex(text: string) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -45,11 +46,11 @@ export const createTaskFromMessage = async (
         message: "Could not detect assigned user",
       });
     }
-    if(!priority){
+    if (!priority) {
       return res.status(400).json({
-        success:false,
-        message:"deadline is required for task scheduling"
-      })
+        success: false,
+        message: "deadline is required for task scheduling",
+      });
     }
 
     const normalizedName = assignedToName.toLowerCase().trim();
@@ -121,51 +122,106 @@ export const UpdateTaskStatus = async (
   res: Response,
   next: NextFunction,
 ) => {
+  const session = await mongoose.startSession();
+  session.startTransaction();
+
   try {
     const { taskId } = req.params;
     const { status, reason } = req.body;
 
-    if (
-      !["accepted", "rejected", "in-progress", "completed"].includes(status)
-    ) {
+    const allowedStatuses = ["accepted", "rejected", "in-progress", "completed"];
+
+    if (!allowedStatuses.includes(status)) {
+      await session.abortTransaction();
+      session.endSession();
       return res.status(400).json({
         success: false,
         message: "Invalid status value",
       });
     }
 
-    const task = await TaskschemaData.findById(taskId);
+    const task = await TaskschemaData.findById(taskId).session(session);
+
     if (!task) {
-      return res.status(404).json({ message: "Task is not found" });
+      await session.abortTransaction();
+      session.endSession();
+      return res.status(404).json({
+        success: false,
+        message: "Task not found",
+      });
     }
 
-    console.log("Assigned:", task.assignedTo.toString());
-    console.log("Current:", req.user?.id);
-
-    // only the assigned user can update the task
     if (task.assignedTo.toString() !== req.user?.id.toString()) {
-      return res.status(403).json({ message: "Not authorized" });
+      await session.abortTransaction();
+      session.endSession();
+      return res.status(403).json({
+        success: false,
+        message: "Not authorized",
+      });
     }
+
+    //  Prevent score abuse
+    if (task.status === "completed") {
+      await session.abortTransaction();
+      session.endSession();
+      return res.status(400).json({
+        success: false,
+        message: "Task already completed",
+      });
+    }
+
     task.status = status;
 
-    // If the task get rejected the reason has to be get the client or user
     if (status === "rejected") {
-      if(!reason || reason.trim()===""){
+      if (!reason || reason.trim() === "") {
+        await session.abortTransaction();
+        session.endSession();
         return res.status(400).json({
           success: false,
-          message:"Rejection reason required"
-        })
+          message: "Rejection reason required",
+        });
       }
+
       task.rejectionReason = {
-        reason: reason || "No Reason Found",
+        reason,
         rejectedAt: new Date(),
       };
     }
-    await task.save();
 
-    console.log(" Task status updated:", task.title, status);
+    await task.save({ session });
 
-    // notify the creator
+    const user = await User.findById(task.assignedTo).session(session);
+
+    if (!user) {
+      throw new Error("Assigned user not found");
+    }
+
+    // 🎯 Score Logic
+    if (status === "completed") {
+      const now = new Date();
+      const deadline = new Date(task.dueDate);
+
+      if (now <= deadline) {
+        user.score += 10;
+      } else {
+        user.score += 3;
+      }
+    }
+
+    if (status === "rejected") {
+      if (reason.trim().length < 10) {
+        user.score -= 5;
+      }
+    }
+
+    user.score = Math.max(0, user.score);
+
+    await user.save({ session });
+
+    await session.commitTransaction();
+    session.endSession();
+
+    //  Emit after commit
     const creatorSocket = getUserSocket(task.createdBy.toString());
     if (creatorSocket) {
       io.to(creatorSocket).emit("task:updated", {
@@ -173,7 +229,7 @@ export const UpdateTaskStatus = async (
         task,
       });
     }
-    // notify assigned user ALSO
+
     const assignedSocket = getUserSocket(task.assignedTo.toString());
     if (assignedSocket) {
       io.to(assignedSocket).emit("task:updated", {
@@ -181,12 +237,19 @@ export const UpdateTaskStatus = async (
         task,
       });
     }
+
     return res.json({
       success: true,
       task,
+      updatedScore: user.score,
     });
+
   } catch (err: any) {
+    await session.abortTransaction();
+    session.endSession();
+
     console.error("Update Task Status Error:", err);
+
     return res.status(500).json({
       success: false,
       message: "Failed to update task status",

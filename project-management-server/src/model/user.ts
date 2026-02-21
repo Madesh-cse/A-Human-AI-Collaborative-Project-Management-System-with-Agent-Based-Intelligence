@@ -21,7 +21,12 @@ const UserSchema = new Schema({
     },
     refreshToken:{
         type:String
+    },
+    score:{
+        type:String,
+        default: 100
     }
+
 }, {
     timestamps: true
 })

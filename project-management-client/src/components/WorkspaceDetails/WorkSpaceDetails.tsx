@@ -1,5 +1,5 @@
 import axios from "axios";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback,useRef } from "react";
 import { useParams, NavLink } from "react-router-dom";
 import { getSocket } from "../../Socket/Socket";
 import { IoSettingsOutline } from "react-icons/io5";
@@ -8,6 +8,8 @@ import { FaHeadphones } from "react-icons/fa";
 import { CgSandClock } from "react-icons/cg";
 import { MdOutlineKeyboardArrowRight } from "react-icons/md";
 import { IoMdPersonAdd } from "react-icons/io";
+import DashBoardInviteMemberModel from "../Model/DashBoardInviteMember";
+import type { DashBoardInviteProcess } from "../Model/DashBoardInviteMember";
 
 interface GetWorkspaceName {
   _id: string;
@@ -36,10 +38,9 @@ type AllowedField = Pick<GitRepos, "_id" | "name">;
 
 function WorkSpaceDetails() {
   const { workspaceId } = useParams<{ workspaceId: string }>();
+  const inviteRef =  useRef<DashBoardInviteProcess>(null)
 
-  const [workspaceName, setWorkspaceName] = useState<GetWorkspaceName | null>(
-    null,
-  );
+  const [workspaceName, setWorkspaceName] = useState<GetWorkspaceName | null>(null);
   const [channels, setChannels] = useState<Channel[]>([]);
   const [directMessage, setDirectMessage] = useState<DirectMessage[]>([]);
   const [gitRepos, setGitRepos] = useState<AllowedField[]>([]);
@@ -227,11 +228,12 @@ function WorkSpaceDetails() {
 
       <div className="footer-conetent">
         <p>Slack works better when you use it together.</p>
-        <button className="invite-btn">
+        <button className="invite-btn" onClick={()=>inviteRef.current?.open()}>
           <IoMdPersonAdd />
           Invite teammates
         </button>
       </div>
+      <DashBoardInviteMemberModel ref={inviteRef}/>
     </div>
   );
 }
