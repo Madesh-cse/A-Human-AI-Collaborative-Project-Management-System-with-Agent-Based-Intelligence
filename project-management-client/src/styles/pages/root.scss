@@ -20,6 +20,7 @@
 // REGISTER MODEL COMPONENT STYLES HERE
 @use "../components/Model/registerModel";
 @use "../components/Model/step3Model";
+@use"../components//Model/DashBoardModel";
 
 // SIDEBAR COMPOMENT FOR CLIENT DASHBOARD
 @use "../components/workspace/workDashboard";
