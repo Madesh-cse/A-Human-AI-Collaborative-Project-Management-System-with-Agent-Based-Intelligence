@@ -171,7 +171,7 @@ function Sidebar() {
             <p>Admin</p>
           </div>
         </div>
-        <div><Logout/></div>
+        <div className="logout"><Logout/></div>
         <div className="Workspace_Initial-image">
           {user?.avatar ? (
             <img
