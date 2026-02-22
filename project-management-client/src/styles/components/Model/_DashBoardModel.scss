@@ -4,7 +4,6 @@
   background: rgba(0, 0, 0, 0.55);
   display: flex;
   justify-content: center;
-  align-items: center;
   opacity: 0;
   visibility: hidden;
   transition: 0.3s ease;
@@ -16,10 +15,12 @@
   }
 
   .invite-modal {
-    background: #fff;
+    background-color: rgba(26, 29, 33, 1);
     width: 100%;
-    max-width: 420px;
+    max-width: 600px;
+    height: 500px;
     padding: 30px;
+    margin-top: 60px;
     border-radius: 14px;
     position: relative;
     display: flex;
@@ -27,45 +28,172 @@
     gap: 15px;
     animation: slideIn 0.3s ease;
 
+    .close-btn {
+      color: #c0c0c0;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+    }
+
     h2 {
       margin: 0;
       font-size: 22px;
+      color: #fff;
+      font-family: sans-serif;
     }
+    .invite-mdoel-description {
+      display: flex;
+      align-items: center;
+      gap: 10px;
 
-    p {
-      font-size: 14px;
-      color: #555;
+      p {
+        font-size: 15px;
+        color: #fff;
+        font-family: sans-serif;
+      }
+      span {
+        color: aqua;
+      }
     }
+    .invite-input-field {
+      margin-top: -25px;
+      p {
+        color: #fff;
+        font-family: sans-serif;
+      }
+      textarea {
+        border-radius: 8px;
+        border: 1px solid #797c8180;
+        box-sizing: border-box;
+        width: 100%;
+        height: 100px;
+        color: #f8f8f8;
+        background-color: #1a1d21;
+        padding: 4px 12px;
+        font-size: 15px;
+        line-height: normal;
+        transition:
+          border 80ms ease-out,
+          box-shadow 80ms ease-out;
 
-    input {
-      height: 45px;
-      border-radius: 8px;
-      border: 1px solid #ccc;
-      padding: 0 12px;
-      font-size: 14px;
+        &:focus {
+          border-color: #665dfe;
+          box-shadow: 0 0 8px rgba(102, 93, 254, 0.7);
+          outline: none;
+        }
+      }
+    }
+    .divider {
+      display: flex;
+      align-items: center;
+      margin: 10px 0;
 
-      &:focus {
+      &::before,
+      &::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: #c0c0c0;
+      }
+
+      span {
+        font-family: sans-serif;
+        padding: 0 10px;
+        font-size: 14px;
+        color: #666;
+        font-weight: 500;
+      }
+    }
+    .google-workspace-btn {
+      button {
         outline: none;
-        border-color: #611f69;
-        box-shadow: 0 0 6px rgba(97, 31, 105, 0.3);
+        border: 1px solid #797c8180;
+        border-radius: 8px;
+        background-color: rgba(26, 29, 33, 1);
+        width: 100%;
+        max-width: 100%;
+        padding: 10px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: #fff;
+        font-family: sans-serif;
+        font-weight: 600;
+
+        span {
+          background-image: url("https://a.slack-edge.com/bv1-13-br/google-05ed2b1.png");
+          background-repeat: no-repeat;
+          background-size: cover;
+          width: 20px;
+          height: 20px;
+          margin-right: 8px;
+        }
+      }
+    }
+    .extra-feature {
+      margin-top: -10px;
+      .strong {
+        font-family: sans-serif;
+        color: #c0c0c0;
+        font-weight: 600;
+      }
+      .extra-desc {
+        color: #9a9b9e;
+        margin-top: -3px;
+        font-weight: 400;
+        display: block;
+        font-family: sans-serif;
       }
     }
 
-    .invite-btn {
-      height: 45px;
-      border: none;
-      border-radius: 8px;
-      background: #611f69;
-      color: white;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.2s ease;
+    .invite-option-btn {
+      display: flex;
+      justify-content: space-between;
+      .copy-link {
+        display: flex;
+        align-items: center;
+        color: aqua;
+        font-family: sans-serif;
+        font-size: 15px;
+        span {
+          margin-right: 5px;
+          display: flex;
+          align-items: center;
+        }
+      }
+      .invite-btn {
+        height: 45px;
+        padding: 0 18px;
+        border-radius: 6px;
+        margin-top: 5px;
+        border: none;
+        background-color: #212428; // unchanged
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
 
-      &:hover {
-        background: #7a277f;
+        &:hover {
+          background-color: #2b2f34;
+          transform: translateY(-1px);
+        }
+
+        &:active {
+          transform: translateY(0);
+        }
+
+        &:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+        }
       }
     }
-
     .close-btn {
       position: absolute;
       right: 15px;
