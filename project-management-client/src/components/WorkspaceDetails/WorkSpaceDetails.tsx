@@ -233,7 +233,7 @@ function WorkSpaceDetails() {
           Invite teammates
         </button>
       </div>
-      <DashBoardInviteMemberModel ref={inviteRef}/>
+      <DashBoardInviteMemberModel ref={inviteRef} workspaceName={workspaceName?.workspaceName} workspaceId={workspaceId}/>
     </div>
   );
 }
