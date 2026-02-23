@@ -11,7 +11,7 @@ function Login() {
   // create a sate for authentication data
   const [authuserData, setauthuserData] = useState({
     email: "",
-    password: "",
+    password: ""
   });
   // error state to store validation errors
   const [error, seterror] = useState<string>("");
