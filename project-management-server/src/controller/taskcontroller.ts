@@ -5,6 +5,7 @@ import { getUserSocket } from "../socket/onlineusers";
 import { runTaskGraph } from "../ai/task.graph";
 import User from "../model/user";
 import mongoose from "mongoose";
+import { json } from "node:stream/consumers";
 
 function escapeRegex(text: string) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -115,6 +116,34 @@ export const createTaskFromMessage = async (
     });
   }
 };
+
+// get the Task from the DB and display in the task panel
+export const getMyTasks = async (req: Request, res: Response, next: NextFunction) => {
+  try{
+    if(!req.user)
+    {
+      return res.status(401).json({
+        success: false,
+        message:"Unauthorized"
+      })
+    }
+    // fetch the tasks
+    const tasks = await TaskschemaData.find({ assignedTo: req.user.id})
+    .populate("createdBy", "name email").populate("assignedTo", "name email")
+    .sort({ createdAt: -1});
+    return res.json({
+      success: true,
+      tasks
+    })
+  }
+  catch(err){
+    console.error("Get my tasks error:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to get tasks",
+    });
+  }
+}
 
 // Accept or Reject the task
 export const UpdateTaskStatus = async (

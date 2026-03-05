@@ -17,8 +17,9 @@ export const InviteWorkspaceController = async (
     const { workspaceId } = req.params;
     console.log("PARAMS:", req.params);
 
-    // extract  the invited email through the body
-    const { emails } = req.body;
+    // extract  the invited email and skill through the body
+    const { members } = req.body;
+    // members is an array of object with email and skill
 
     // if the requested user is not authenticated return the message
     if (!req.user) {
@@ -36,13 +37,20 @@ export const InviteWorkspaceController = async (
       return res.status(403).json({ message: "Not allowed" });
     }
 
+
+    // Extract emails separately for nodemailer
+    const emailList: string[] = members.map(
+      (member: any) => member.email
+    );
+
     // fetch all the email and store in the creted workpace schema with their payload data
-    const invite = await Promise.all(
-      emails.map((email: string) =>
+    const invites = await Promise.all(
+      members.map((member: any) =>
         InviteWorkSpace.create({
-          email,
+          email: member.email,
           workspace: workspaceId,
           invitedBy: req.user?.id,
+          skills: member.skills || [],
         }),
       ),
     );
@@ -51,14 +59,13 @@ export const InviteWorkspaceController = async (
       return res.status(401).json({ message: "Unauthorized" });
     }
 
-    const inviterName = req.user.name;
     await sendInviteEmails({
-      to: emails,
+      to: emailList,
       workspaceName: workspace.workspaceName,
-      inviterName,
+      inviterName: req.user?.name,
     });
 
-    return res.status(201).json({ message: "Invitation Sent", invite });
+    return res.status(201).json({ message: "Invitation Sent", invites });
   } catch (err: any) {
     console.error("Invite error:", err);
     return res.status(500).json({ message: "Failed to invite members" });
@@ -133,9 +140,6 @@ export const AcceptInviteController = async (req: Request, res: Response) => {
 
     const ownerId = workspace.owner.toString();
 
-    // ===============================
-    // 1️⃣ CREATE OWNER SELF DM (ONLY ONCE)
-    // ===============================
     const ownerSelfDM = await Conversation.findOne({
       workspaceId: workspace._id,
       type: "direct",
