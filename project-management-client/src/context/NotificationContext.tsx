@@ -1,6 +1,7 @@
 import React, { createContext, useEffect, useState, useContext } from "react";
 import { connectSocket } from "../Socket/Socket";
 import toast from "react-hot-toast";
+import axios from "axios";
 
 export interface TaskNotification {
   _id: string;
@@ -30,6 +31,27 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({
   useEffect(() => {
     const token = localStorage.getItem("userAuthToken");
     if (!token) return;
+
+    // Fetch the initial notifications of a task
+    const fetchTaskNotifications = async()=>{
+      try{
+        const response = await axios.get("http://localhost:5000/api/task/my-tasks",{
+          headers:{
+            Authorization: `Bearer ${token}`,
+          }
+        })
+        const task = response.data.tasks;
+        // updating the notifications state with the fetched tasks
+        setNotifications(task);
+        const pendingTask = task.filter((t:TaskNotification)=> t.status === "pending").length;
+        setUnreadCount(pendingTask);
+      }
+      catch(err){
+        console.error("Task fetch failed", err);
+      }
+    };
+
+    fetchTaskNotifications();
 
     const socket = connectSocket(token);
 
