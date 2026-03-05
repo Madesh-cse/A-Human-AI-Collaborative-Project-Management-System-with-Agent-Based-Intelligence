@@ -28,6 +28,7 @@ function Step3({
   const [emailValues, setemailValues] = useState<string>(
     inviteEmail.join(", ")
   );
+  const [SkillValues,setSkillValues] = useState<string>("");
   // state variable for error handling
   const [emailerrors, setemailerrors] = useState("");
 
@@ -87,18 +88,19 @@ function Step3({
         return;
       }
 
-      // console.log("Workspace ID:", workspaceId);
-      // console.log(
-      //   "Invite URL:",
-      //   `http://localhost:5000/api/workspace/${workspaceId}/invite`
-      // );
+      const skillArray = SkillValues ? SkillValues.split(",").map((skill)=> skill.trim()): [];
+      // create the payload for a members with the email and skills
+      const membersPayload = inviteEmail.map((email)=>({
+        email,
+        skills: skillArray,
+      }))
 
       // get the token for  validation
       const token = localStorage.getItem("userAuthToken");
       const response = await axios.post(
         `http://localhost:5000/api/workspace/${workspaceId}/invite`,
         {
-          emails: inviteEmail,
+          members: membersPayload,
         },
         {
           headers: {
@@ -133,6 +135,15 @@ function Step3({
               rows={4}
             />
             {emailerrors && <p className="error-text">{emailerrors}</p>}
+          </div>
+          <div>
+             <p>Add Skills (comma separated)</p>
+             <input
+               type="text"
+               placeholder="e.g., Marketing, Design, Development"
+               value={SkillValues}
+               onChange={(e) => setSkillValues(e.target.value)}
+             />
           </div>
           <p className="expire">
             Keep in mind that invitations expire in 30 days. You can always
