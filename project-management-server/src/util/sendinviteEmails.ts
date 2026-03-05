@@ -12,7 +12,7 @@ const transport = nodemailer.createTransport({
 
 // Invitation interface for the workspace
 interface InviteEmailProps {
-  to: string;
+  to: string[];
   workspaceName: string;
   inviterName: string;
 }
