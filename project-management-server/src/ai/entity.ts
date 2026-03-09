@@ -1,177 +1,99 @@
-import nlp from "compromise";
+const SKILL_RULES = [
+  {
+    skill: "backend",
+    keywords: [
+      "login",
+      "auth",
+      "authentication",
+      "jwt",
+      "token",
+      "api",
+      "server",
+      "node",
+      "express"
+    ]
+  },
+  {
+    skill: "frontend",
+    keywords: [
+      "ui",
+      "button",
+      "layout",
+      "react",
+      "css",
+      "component",
+      "design"
+    ]
+  },
+  {
+    skill: "database",
+    keywords: [
+      "database",
+      "db",
+      "schema",
+      "mongo",
+      "query",
+      "index"
+    ]
+  },
+  {
+    skill: "devops",
+    keywords: [
+      "deploy",
+      "docker",
+      "pipeline",
+      "nginx",
+      "ci",
+      "cd"
+    ]
+  }
+];
 
-/**
- * Words that should NEVER be detected as user names
- */
-const STOP_WORDS = new Set([
-  "today","tomorrow","tonight","monday","tuesday","wednesday","thursday",
-  "friday","saturday","sunday","week","month","year",
-  "before","after","next","last","soon","later",
-  "fix","bug","task","issue","deploy","build","update",
-  "login","payment","api","create","notify","debug",
-  "error","problem","server","database",
-  "some","users","client","team","guys"
-]);
-
-function cleanName(name: string) {
-  return name.replace(/[^a-zA-Z]/g, "").toLowerCase();
-}
-
-function isValidUser(candidate: string) {
-  return (
-    candidate &&
-    candidate.length > 2 &&
-    !STOP_WORDS.has(candidate)
-  );
-}
-
-//////////////////////////////////////////////////////
-// 1️⃣ Slack style @mention detection
-//////////////////////////////////////////////////////
-
-function extractMention(text: string): string | null {
-  const mention = text.match(/\B@([a-zA-Z0-9_]+)/);
-
-  if (!mention) return null;
-
-  const candidate = cleanName(mention[1]);
-
-  return isValidUser(candidate) ? candidate : null;
-}
-
-//////////////////////////////////////////////////////
-// 2️⃣ Greeting detection
-// Example: "Hey Mani fix login"
-//////////////////////////////////////////////////////
-
-function extractGreetingName(text: string): string | null {
-  const match = text.match(/^(hey|hi|hello)\s+([a-zA-Z]+)/i);
-
-  if (!match) return null;
-
-  const candidate = cleanName(match[2]);
-
-  return isValidUser(candidate) ? candidate : null;
-}
-
-//////////////////////////////////////////////////////
-// 3️⃣ NLP Person Detection using compromise
-//////////////////////////////////////////////////////
-
-function extractPersonUsingNLP(message: string): string | null {
-  const doc = nlp(message);
-
-  const people = doc.people().out("array");
-
-  if (!people.length) return null;
-
-  for (const person of people) {
-    const candidate = cleanName(person);
-
-    if (isValidUser(candidate)) {
-      return candidate;
+function detectSkill(message: string): string | null {
+  const text = message.toLowerCase();
+  for (const rule of SKILL_RULES) {
+    if (rule.keywords.some(keyword => text.includes(keyword))) {
+      return rule.skill;
     }
   }
-
   return null;
 }
 
-//////////////////////////////////////////////////////
-// 4️⃣ Assignment patterns
-//////////////////////////////////////////////////////
+function detectPriority(message: string): "low" | "medium" | "high" {
+  const text = message.toLowerCase();
 
-function extractAssignmentPattern(text: string): string | null {
-
-  const patterns = [
-
-    /\bassign(?:ed)?\s+(?:to\s+)?([a-zA-Z]+)/i,
-
-    /\bnotify\s+([a-zA-Z]+)/i,
-
-    /\bby\s+([a-zA-Z]+)/i,
-
-    /\bfor\s+([a-zA-Z]+)/i,
-
-    /\bto\s+([a-zA-Z]+)/i
-
-  ];
-
-  for (const pattern of patterns) {
-
-    const match = text.match(pattern);
-
-    if (match) {
-
-      const candidate = cleanName(match[1]);
-
-      if (isValidUser(candidate)) return candidate;
-
-    }
-
-  }
-
-  return null;
+  if (/urgent|critical|high/.test(text)) return "high";
+  if (/low|minor/.test(text)) return "low";
+  return "medium";
 }
-
-//////////////////////////////////////////////////////
-// 5️⃣ First word fallback
-// Only if it looks like a real name
-//////////////////////////////////////////////////////
-
-function extractFirstWordName(original: string): string | null {
-
-  const firstWord = original.split(/[ ,]/)[0];
-
-  if (!firstWord) return null;
-
-  const looksLikeName = /^[A-Z][a-z]+$/.test(firstWord);
-
-  if (!looksLikeName) return null;
-
-  const candidate = cleanName(firstWord);
-
-  return isValidUser(candidate) ? candidate : null;
-}
-
-//////////////////////////////////////////////////////
-// 6️⃣ Clean task title
-//////////////////////////////////////////////////////
 
 function cleanTitle(message: string) {
-
   return message
-    .replace(/\B@[a-zA-Z0-9_]+/g, "")
-    .replace(/^(hey|hi|hello)\s+[a-zA-Z]+,?/i, "")
-    .replace(/\b(assign|assigned|notify|by|to|for)\b\s+[a-zA-Z]+/gi, "")
-    .replace(/\b(today|tomorrow|tonight|next\s+\w+|before|after)\b/gi, "")
+    // Remove leading slashes
+    .replace(/^\/+/g, "")
+    // Remove repeated "create task" or similar commands
+    .replace(/\b(create task)+\b/gi, "")
+    // Remove priority words
+    .replace(/\b(priority|high|medium|low)\b/gi, "")
+    // Remove due keywords and dates
+    .replace(/\bdue\b/gi, "")
+    .replace(/\b(today|tomorrow|tonight)\b/gi, "")
+    .replace(/\b\d{4}-\d{2}-\d{2}\b/g, "")
+    // Normalize spaces
     .replace(/\s+/g, " ")
     .trim() || "New Task";
-
 }
 
-//////////////////////////////////////////////////////
-// 🚀 MAIN ENTITY EXTRACTOR
-//////////////////////////////////////////////////////
-
 export function extractEntities(message: string) {
-
   const original = message.replace(/^\/+/, "").trim();
 
-  const lower = original.toLowerCase();
-
-  let assignedToName: string | null = null;
-
-  assignedToName =
-    extractMention(original) ||
-    extractGreetingName(original) ||
-    extractPersonUsingNLP(original) ||
-    extractAssignmentPattern(lower) ||
-    extractFirstWordName(original);
-
   const title = cleanTitle(original);
+  const requiredSkill = detectSkill(original);
+  const priority = detectPriority(original);
 
   return {
     title,
-    assignedToName
+    requiredSkill,
+    priority
   };
 }
