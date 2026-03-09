@@ -19,7 +19,6 @@ interface User {
   avatar: string;
 }
 
-
 const sidebarItems = [
   { id: "home", label: "Home", icon: <MdAddHomeWork />, route: "/home" },
   { id: "activity", label: "Activity", icon: <BiBell />, route: "/activity" },
@@ -39,7 +38,6 @@ function Sidebar() {
   const [workspaceData, setWorkspaceData] =
     useState<WorkspaceInitialName | null>(null);
   const [user, setUser] = useState<User | null>(null);
-
 
   const isRefreshing = useRef(false);
   const failedQueue = useRef<any[]>([]);
@@ -154,8 +152,15 @@ function Sidebar() {
       </div>
 
       <div className="sidebar-section">
-        {sidebarItems.map(({ id, label, icon }) => (
-          <div key={id} className="sidebar-item">
+        {sidebarItems.map(({ id, label, icon, route }) => (
+          <div
+            key={id}
+            className="sidebar-item"
+            onClick={() => {
+              if (!workspaceId) return;
+              navigate(`/workspace/${workspaceId}${route}`);
+            }}
+          >
             <div className="sidebar-icon">{icon}</div>
             <div className="content">
               <p>{label}</p>
@@ -163,7 +168,10 @@ function Sidebar() {
           </div>
         ))}
         <hr className="line" />
-        <div className="sidebar-item" onClick={()=> navigate(`/workspace/${workspaceId}/settings`)}>
+        <div
+          className="sidebar-item"
+          onClick={() => navigate(`/workspace/${workspaceId}/settings`)}
+        >
           <div className="sidebar-icon">
             <IoSettingsOutline />
           </div>
@@ -171,7 +179,9 @@ function Sidebar() {
             <p>Admin</p>
           </div>
         </div>
-        <div className="logout"><Logout/></div>
+        <div className="logout">
+          <Logout />
+        </div>
         <div className="Workspace_Initial-image">
           {user?.avatar ? (
             <img
