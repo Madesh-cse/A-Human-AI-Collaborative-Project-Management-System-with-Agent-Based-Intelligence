@@ -5,6 +5,7 @@ import { AcceptInviteController, InviteWorkspaceController } from "../controller
 import { getMyInvites } from "../controller/workspaceInvitecontroller";
 import { getWorkspaceData } from "../controller/workspacecontroller";
 import { GetMyworkspaceList } from "../controller/workspacecontroller";
+import { getWorkspaceMembersCount } from "../controller/workspacecontroller";
 import { getWorkspaceDM } from "../controller/workspaceInvitecontroller";
 import { getGithubRepos } from "../controller/workspacecontroller";
 import { LinkGithubRepos } from "../controller/workspacecontroller";
@@ -21,7 +22,8 @@ workspaceRouter.post("/invites/:inviteId/accept",verifyUser, AcceptInviteControl
 workspaceRouter.get("/client/:workspaceId", verifyUser,getWorkspaceData);
 // get the workspace DM 
 workspaceRouter.get("/conversation/:workspaceId", verifyUser,getWorkspaceDM);
-//  github integration routes
+//get the member of the workspace from the DB
+workspaceRouter.get("/:workspaceId/members/count", verifyUser, getWorkspaceMembersCount);
 workspaceRouter.get("/:workspaceId/github/repos", verifyUser, getGithubRepos);
 workspaceRouter.post("/:workspaceId/github/link", verifyUser, LinkGithubRepos);
 export default workspaceRouter;
