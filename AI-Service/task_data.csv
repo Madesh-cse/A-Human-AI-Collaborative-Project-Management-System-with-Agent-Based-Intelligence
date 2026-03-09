@@ -1,0 +1,11 @@
+task_name,priority,complexity,developer_experience,actual_days
+Login API,high,8,3,4
+Signup API,medium,6,2,3
+Fix UI Bug,low,2,1,1
+Payment Integration,high,9,4,5
+Dashboard UI,medium,5,2,3
+Database Optimization,high,8,5,4
+Email Notification,medium,4,2,2
+Bug Fix,low,3,1,1
+Profile Page,medium,4,2,2
+Security Patch,high,7,4,4
