@@ -5,7 +5,8 @@ import { getUserSocket } from "../socket/onlineusers";
 import { runTaskGraph } from "../ai/task.graph";
 import User from "../model/user";
 import mongoose from "mongoose";
-import { json } from "node:stream/consumers";
+import WorkSpace from "../model/workspace";
+import InviteWorkSpace from "../model/workspaceinvite";
 
 function escapeRegex(text: string) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -16,11 +17,7 @@ function normalizeName(name: string) {
 }
 
 // create a Task
-export const createTaskFromMessage = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
+export const createTaskFromMessage = async (req: Request, res: Response) => {
   try {
     const { message, workspaceId } = req.body;
 
@@ -32,66 +29,115 @@ export const createTaskFromMessage = async (
       });
     }
 
+    const workspace =
+      await WorkSpace.findById(workspaceId).select("owner members");
+
+    if (!workspace) {
+      return res.status(404).json({
+        message: "Workspace Not Found",
+      });
+    }
+
+    if (workspace.owner.toString() !== req.user?.id.toString()) {
+      return res.status(403).json({
+        message: "Only workspace owner can create task using AI",
+      });
+    }
+
     const cleanMessage = message.slice(1);
 
-    // Run AI Graph
     const aiResult = await runTaskGraph(cleanMessage);
 
     console.log("🧠 AI RESULT:", aiResult);
 
-    const { title, assignedToName, dueDate, priority } = aiResult;
+    const { title, dueDate, requiredSkill, priority } = aiResult;
 
-    if (!assignedToName) {
+    if (!title) {
       return res.status(400).json({
         success: false,
-        message: "Could not detect assigned user",
-      });
-    }
-    if (!priority) {
-      return res.status(400).json({
-        success: false,
-        message: "deadline is required for task scheduling",
+        message: "Task title not detected",
       });
     }
 
-    const normalizedName = assignedToName.toLowerCase().trim();
+    if (!dueDate) {
+      return res.status(400).json({
+        success: false,
+        message: "Task deadline not detected",
+      });
+    }
 
-    // 🔍 Find userId using extracted name
-    const assignedUser = await User.findOne({
-      $or: [
-        { name: new RegExp(`^${assignedToName}$`, "i") },
-        { username: new RegExp(`^${assignedToName}$`, "i") },
-        { email: { $regex: new RegExp(normalizedName, "i") } },
-      ],
+    if (!requiredSkill) {
+      return res.status(400).json({
+        success: false,
+        message: "AI could not detect required skill",
+      });
+    }
+    // We getting all the possible members with matching skill and perfroming score
+    const member = await InviteWorkSpace.find({
+      workspace: workspaceId,
+      skills: { $regex: new RegExp(`^${requiredSkill}$`, "i") },
+      status: "success",
     });
 
-    if (!assignedUser) {
+    console.log("MEMBER FOUND:", member);
+
+    if (!member.length) {
       return res.status(404).json({
         success: false,
-        message: `User '${normalizedName}' not found`,
+        message: `No workspace member found with skill: ${requiredSkill}`,
+      });
+    }
+
+    // Member Ranking Algorithm
+    let bestMember: any = null;
+    let bestScore = -Infinity;
+
+    // loop through all the members and calculate score based on their skills and past performance;
+    for (const members of member) {
+      const user = await User.findOne({ email: members.email });
+      if (!user) {
+        continue;
+      }
+      const performanceScore = user.score ?? 100;
+      const workLoad = await TaskschemaData.countDocuments({
+        assignedTo: user._id,
+        status: { $ne: "completed" },
+      });
+      // Ranking formula
+      const finalScore = performanceScore - workLoad * 5;
+      if (finalScore > bestScore) {
+        bestScore = finalScore;
+        bestMember = {
+          user,
+          performanceScore: Number(performanceScore),
+          workLoad,
+        };
+      }
+
+      console.log(performanceScore);
+    }
+    if (!bestMember) {
+      return res.status(404).json({
+        success: false,
+        message: `No suitable member found for task allocation`,
       });
     }
 
     const task = await TaskschemaData.create({
       title,
-      description: cleanMessage,
-      assignedTo: assignedUser._id,
+      assignedTo: bestMember.user._id,
       dueDate,
-      priority: priority || "NORMAL",
+      priority: priority.toUpperCase(),
       status: "pending",
       workspaceId,
       createdBy: req.user?.id,
     });
 
-    console.log("🔥 Assigned User Found:", assignedUser.name);
     console.log("🔥 AI Title:", title);
-    console.log("🔥 AI DueDate:", dueDate);
-    console.log("🔥 AI Priority:", priority);
+    console.log("🔥 AI Skill:", requiredSkill);
+    console.log("🔥 Assigned Member:", bestMember.user._id);
 
-    const socketId = getUserSocket(assignedUser._id.toString());
-
-    console.log("🔥 Assigned User:", assignedUser.name);
-    console.log("🔥 Socket ID:", socketId);
+    const socketId = getUserSocket(bestMember.user._id.toString());
 
     if (socketId) {
       io.to(socketId).emit("task:new", {
@@ -106,9 +152,16 @@ export const createTaskFromMessage = async (
       success: true,
       aiTriggered: true,
       task,
+      aiResult: {
+        skillDetected: requiredSkill,
+        bestMember: bestMember.user.name,
+        performanceScore: bestMember.performanceScore,
+        currentTaskLoad: bestMember.workLoad,
+      },
     });
   } catch (err: any) {
     console.error("AI Task Error:", err);
+
     return res.status(500).json({
       success: false,
       message: "AI task creation failed",
@@ -118,32 +171,32 @@ export const createTaskFromMessage = async (
 };
 
 // get the Task from the DB and display in the task panel
-export const getMyTasks = async (req: Request, res: Response, next: NextFunction) => {
-  try{
-    if(!req.user)
-    {
+export const getMyTasks = async (req: Request, res: Response) => {
+  try {
+    if (!req.user) {
       return res.status(401).json({
         success: false,
-        message:"Unauthorized"
-      })
+        message: "Unauthorized",
+      });
     }
-    // fetch the tasks
-    const tasks = await TaskschemaData.find({ assignedTo: req.user.id})
-    .populate("createdBy", "name email").populate("assignedTo", "name email")
-    .sort({ createdAt: -1});
+
+    const tasks = await TaskschemaData.find({
+      assignedTo: req.user.id,
+    })
+      .populate("createdBy", "name email")
+      .sort({ createdAt: -1 });
+
     return res.json({
       success: true,
-      tasks
-    })
-  }
-  catch(err){
-    console.error("Get my tasks error:", err);
+      tasks,
+    });
+  } catch (err) {
     return res.status(500).json({
       success: false,
       message: "Failed to get tasks",
     });
   }
-}
+};
 
 // Accept or Reject the task
 export const UpdateTaskStatus = async (
@@ -158,7 +211,12 @@ export const UpdateTaskStatus = async (
     const { taskId } = req.params;
     const { status, reason } = req.body;
 
-    const allowedStatuses = ["accepted", "rejected", "in-progress", "completed"];
+    const allowedStatuses = [
+      "accepted",
+      "rejected",
+      "in-progress",
+      "completed",
+    ];
 
     if (!allowedStatuses.includes(status)) {
       await session.abortTransaction();
@@ -272,7 +330,6 @@ export const UpdateTaskStatus = async (
       task,
       updatedScore: user.score,
     });
-
   } catch (err: any) {
     await session.abortTransaction();
     session.endSession();
@@ -282,6 +339,54 @@ export const UpdateTaskStatus = async (
     return res.status(500).json({
       success: false,
       message: "Failed to update task status",
+    });
+  }
+};
+
+// Get the Task status count from the DB
+export const getTaskStatusCount = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { workspaceId } = req.params;
+
+    if (!workspaceId) {
+      return res.status(400).json({
+        success: false,
+        message: "workspaceId is required",
+      });
+    }
+    // count the in-progress tasks assigned to the user
+    const activeTasks = await TaskschemaData.countDocuments({
+      workspaceId,
+      status: "in-progress",
+    });
+    // count the completed tasks asssigend to the user
+    const completedTasks = await TaskschemaData.countDocuments({
+      workspaceId,
+      status: "completed",
+    });
+    // cout the pending tasks assigned to the user
+    const pendingTasks = await TaskschemaData.countDocuments({
+      workspaceId,
+      status: "pending",
+    });
+
+    return res.json({
+      success: true,
+      status: {
+        activeTask: activeTasks,
+        completedTask: completedTasks,
+        pendingTask: pendingTasks,
+      },
+    });
+  } catch (err: any) {
+    console.error("Get Task Status Count Error:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to get task status count",
     });
   }
 };

@@ -114,6 +114,27 @@ export const getWorkspaceData = async(req:Request, res:Response, next:NextFuncti
   }
 }
 
+// get the workspace members count in the workspace
+export const getWorkspaceMembersCount = async(req: Request, res:Response, next: NextFunction)=>{
+  try{
+    const {workspaceId} = req.params;
+    const workspace = await WorkSpace.findById(workspaceId).select("members workspaceName");
+    if(!workspace){
+      return res.status(404).json({message:"Workspace Not Found"})
+    }
+    // count the number of members in the workspace and return the count in the response
+    const membersCount = workspace.members?.length || 0;
+    res.status(200).json({
+      workspaceName: workspace.workspaceName,
+      membersCount
+    });
+  }
+  catch(err:any){
+    console.error("Get workspace members count error:", err);
+    res.status(500).json({message:"Failed to fetch the workspace members count"})
+  }
+}
+
 // GET GitHub repositories for the workspace
 export const getGithubRepos =  async(req:Request, res:Response, next:NextFunction)=>{
   try{
