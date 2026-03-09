@@ -14,6 +14,7 @@ import SelectRepo from './components/GitHub-Integration/SelectRepo'
 import GitHubRepoActivity from './components/GitHub-Integration/GitHubRepoActivity'
 import { connectSocket } from './Socket/Socket'
 import { useEffect } from 'react'
+import TaskAllocationDashBoard from './components/Task/TaskAllocationDashBoard'
 
 function App() {
   useEffect(() => {
@@ -47,12 +48,13 @@ function App() {
         <Route path='/client/:workspaceId' element={<WorkSpaceDashBoard/>}></Route>
         <Route path="/workspace/:workspaceId" element={<WorkSpaceDashBoard/>}>
           <Route path='channel/:channelId' element={<MainContent/>}></Route>
-            <Route path='dm/:dmId' element={<ConversationMessage/>}></Route>
+          <Route path='dm/:dmId' element={<ConversationMessage/>}></Route>
         </Route>
         <Route
           path="/workspace/:workspaceId/settings"
           element={<WorkSpaceSettings />}
         />
+        <Route path="/workspace/:workspaceId/activity" element={<TaskAllocationDashBoard/>}></Route>
         <Route
           path="/workspace/:workspaceId/integrations/github"
           element={<GitHubIntegration />}

@@ -36,4 +36,7 @@
 
 // GITHUB RESPOSITOTY COMPOENT
 @use "../components/GitRespositry/selectRespositry";
-@use "../components/GitRespositry/GitHubRepoActivity"
+@use "../components/GitRespositry/GitHubRepoActivity";
+
+// TASK COMPONENT
+@use "../components/Task/TaskAllocation.scss"
