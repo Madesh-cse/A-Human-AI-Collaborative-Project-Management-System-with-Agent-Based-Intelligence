@@ -7,6 +7,7 @@ import User from "../model/user";
 import mongoose from "mongoose";
 import WorkSpace from "../model/workspace";
 import InviteWorkSpace from "../model/workspaceinvite";
+import axios from "axios";
 
 function escapeRegex(text: string) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -71,6 +72,22 @@ export const createTaskFromMessage = async (req: Request, res: Response) => {
         success: false,
         message: "AI could not detect required skill",
       });
+    }
+    // Predictive Model the task has to post to the Python server for  a deadLine is feasible or not
+    let predictiveDays = 0;
+    try{
+      const prediction = await axios.post("http://localhost:8000/predict",{
+        priority: priority,
+        complexity: 6,
+        developer_experience: 5
+      })
+      predictiveDays = prediction.data.predicted_days;
+      console.log("🧠 PREDICTION RESULT:", prediction.data);
+
+    }
+    catch(err){
+      console.error("Prediction API error:", err);
+      predictiveDays = 3 // default to 3 days 
     }
     // We getting all the possible members with matching skill and perfroming score
     const member = await InviteWorkSpace.find({
@@ -157,6 +174,9 @@ export const createTaskFromMessage = async (req: Request, res: Response) => {
         bestMember: bestMember.user.name,
         performanceScore: bestMember.performanceScore,
         currentTaskLoad: bestMember.workLoad,
+      },
+      predictions:{
+        predictiveDays
       },
     });
   } catch (err: any) {
