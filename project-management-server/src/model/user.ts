@@ -23,7 +23,7 @@ const UserSchema = new Schema({
         type:String
     },
     score:{
-        type:String,
+        type:Number,
         default: 100
     }
 

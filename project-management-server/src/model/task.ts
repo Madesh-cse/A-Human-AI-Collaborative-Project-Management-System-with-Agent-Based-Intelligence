@@ -7,10 +7,6 @@ const TaskSchema = new Schema(
       type: String,
       required: true,
     },
-    description: {
-      type: String,
-      required: true,
-    },
     assignedTo: {
       type: Schema.Types.ObjectId,
       ref: "User",
@@ -32,8 +28,8 @@ const TaskSchema = new Schema(
     },
     priority: {
       type: String,
-      enum: ["LOW", "NORMAL", "HIGH", "URGENT"],
-      default: "NORMAL",
+      enum: ["LOW", "MEDIUM", "HIGH"],
+      default: "MEDIUM",
     },
     status: {
       type: String,
@@ -47,6 +43,10 @@ const TaskSchema = new Schema(
       rejectedAt: {
         type: String,
       },
+    },
+     createdByAI: {
+      type: Boolean,
+      default: false,
     },
   },
   {
