@@ -2,6 +2,13 @@ import axios from "axios";
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 
+interface TopPerformer {
+  _id: string;
+  name: string;
+  avatar: string;
+  score: number;
+}
+
 function TaskAllocationDashBoard() {
   const { workspaceId } = useParams();
 
@@ -25,6 +32,17 @@ function TaskAllocationDashBoard() {
     activeTask: 0,
     completedTask: 0,
   });
+
+  // state to manage the predictive days and complexity
+  const [prediction, setPrediction] = useState<{
+    predictiveDays: number;
+    managerDeadline: number;
+    feasibility: string;
+    suggestedDays: number;
+  } | null>(null);
+
+  // state to manage the top performers data
+  const [topPerformers, setTopPerformers] = useState<TopPerformer[]>([]);
 
   const [loading, setloading] = useState(true);
 
@@ -96,9 +114,12 @@ function TaskAllocationDashBoard() {
       if (response.data.aiResult) {
         setAiResult(response.data.aiResult);
       }
+      if (response.data.predictions) {
+        setPrediction(response.data.predictions);
+      }
       // Refresh the task status count without reloading the page
       await fetchTaskStatusCount();
-      
+
       setCreateTask({
         title: "",
         priority: "medium",
@@ -136,6 +157,23 @@ function TaskAllocationDashBoard() {
       fetchWorkspaceMembersCount();
     }
   }, [workspaceId]);
+
+  // Fetch top performers data when component mounts
+  useEffect(() => {
+    const fetchTopPerformers = async () => {
+      const token = localStorage.getItem("userAuthToken");
+      const response = await axios.get(
+        "http://localhost:5000/api/user/top-performers",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+      setTopPerformers(response.data.topPerformers);
+    };
+    fetchTopPerformers();
+  }, []);
 
   if (loading) {
     return <p>Loading...</p>;
@@ -232,15 +270,31 @@ function TaskAllocationDashBoard() {
                   {AiResult.currentTaskLoad! > 1 ? "s" : ""}
                 </b>
               </li>
+              {prediction && (
+                <>
+                  <li>
+                    Predicted Completion Time:{" "}
+                    <b>{prediction.predictiveDays} days</b>
+                  </li>
+
+                  <li>
+                    Manager Deadline:{" "}
+                    <b>{Math.round(prediction.managerDeadline)} days</b>
+                  </li>
+
+                  {prediction.feasibility === "feasible" ? (
+                    <li style={{ color: "green" }}>✔ Deadline is feasible</li>
+                  ) : (
+                    <li style={{ color: "red" }}>
+                      ⚠ Deadline not feasible. Suggested:{" "}
+                      {prediction.suggestedDays} days
+                    </li>
+                  )}
+                </>
+              )}
             </ul>
           ) : (
             <p>No task assigned yet.</p>
-          )}
-
-          {AiResult && (
-            <div className="success">
-              ✔ Task Assigned to {AiResult.bestMember}
-            </div>
           )}
         </div>
       </div>
@@ -249,29 +303,35 @@ function TaskAllocationDashBoard() {
       <div className="right-panel">
         <h3>Top Performers</h3>
 
-        <div className="user">
-          <img src="https://i.pravatar.cc/40?img=1" />
-          <div>
-            <p>Arun</p>
-            <span>Score: 112</span>
-          </div>
-        </div>
+        {topPerformers.length === 0 ? (
+          <p>No performers yet</p>
+        ) : (
+          topPerformers.map((user, index) => (
+            <div className="user" key={user._id}>
+              {/* Rank */}
+              <span className="rank">#{index + 1}</span>
 
-        <div className="user">
-          <img src="https://i.pravatar.cc/40?img=2" />
-          <div>
-            <p>Sara</p>
-            <span>Score: 108</span>
-          </div>
-        </div>
+              {/* Avatar */}
+              <img
+                src={
+                  user.avatar
+                    ? `http://localhost:5000/uploads/avatars/${user.avatar}`
+                    : "https://i.pravatar.cc/40"
+                }
+                alt={user.name}
+                onError={(e) => {
+                  e.currentTarget.src = "https://i.pravatar.cc/40";
+                }}
+              />
 
-        <div className="user">
-          <img src="https://i.pravatar.cc/40?img=3" />
-          <div>
-            <p>Mani</p>
-            <span>Score: 97</span>
-          </div>
-        </div>
+              {/* User Info */}
+              <div>
+                <p>{user.name}</p>
+                <span>Score: {user.score}</span>
+              </div>
+            </div>
+          ))
+        )}
       </div>
     </div>
   );
