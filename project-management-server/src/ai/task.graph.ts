@@ -1,13 +1,16 @@
 import { Annotation, StateGraph, START, END } from "@langchain/langgraph";
 import { extractEntities } from "./entity";
 import { extractTime } from "./time";
+import { detectComplexity } from "./complexity";
 
 const GraphState = Annotation.Root({
   message: Annotation<string>(),
   title: Annotation<string>(),
   requiredSkill: Annotation<string | null>(),
   dueDate: Annotation<string | null>(),
-  priority: Annotation<string>()
+  priority: Annotation<string>(),
+  complexity: Annotation<number>()
+
 });
 
 type GraphStateType = typeof GraphState.State;
@@ -28,6 +31,7 @@ export async function runTaskGraph(message: string) {
 
     })
 
+
     .addNode("timeNode", async (state: GraphStateType) => {
 
       const date = await extractTime(state.message);
@@ -38,9 +42,17 @@ export async function runTaskGraph(message: string) {
 
     })
 
+    .addNode("complexityNode", async (state: GraphStateType)=>{
+      const complexity = detectComplexity(state.message);
+      return{
+        complexity
+      };
+    })
+
     .addEdge(START, "entityNode")
     .addEdge("entityNode", "timeNode")
-    .addEdge("timeNode", END);
+    .addEdge("timeNode", "complexityNode")
+    .addEdge("complexityNode", END);
 
   const app = workflow.compile();
 
@@ -49,6 +61,7 @@ export async function runTaskGraph(message: string) {
     title: "",
     requiredSkill: null,
     dueDate: null,
-    priority: "medium"
+    priority: "medium",
+    complexity: 5
   });
 }

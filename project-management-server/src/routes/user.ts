@@ -6,6 +6,7 @@ const { body } = require("express-validator");
 import { uploadAvatar } from "../util/upload";
 import { UpdateUserController } from "../controller/usercontroller";
 import { getuserAvatar } from "../controller/usercontroller";
+import { getTopPerformerProfile } from "../controller/usercontroller";
 
 
 const router = Router() 
@@ -51,11 +52,14 @@ router.post("/refresh", userController.RefreshToken )
 router.put("/profile", verifyUser, uploadAvatar.single('avatar'), UpdateUserController  );
 
 // get the user avatar
-router.get("/me", verifyUser,getuserAvatar)
+router.get("/me", verifyUser,getuserAvatar);
 
 // logout
 
-router.post("/logout", LongoutController)
+router.post("/logout", LongoutController);
+
+// get the user profile and avatar for a top performer in the dashboard
+router.get("/top-performers", verifyUser, getTopPerformerProfile);
 
 
 export default router
