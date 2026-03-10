@@ -51,7 +51,7 @@ export const createTaskFromMessage = async (req: Request, res: Response) => {
 
     console.log("🧠 AI RESULT:", aiResult);
 
-    const { title, dueDate, requiredSkill, priority } = aiResult;
+    const { title, dueDate, requiredSkill, priority, complexity } = aiResult;
 
     if (!title) {
       return res.status(400).json({
@@ -78,10 +78,10 @@ export const createTaskFromMessage = async (req: Request, res: Response) => {
     try{
       const prediction = await axios.post("http://localhost:8000/predict",{
         priority: priority,
-        complexity: 6,
+        complexity: complexity,
         developer_experience: 5
       })
-      predictiveDays = prediction.data.predicted_days;
+      predictiveDays = prediction.data.prediction.predicted_days;
       console.log("🧠 PREDICTION RESULT:", prediction.data);
 
     }
@@ -103,6 +103,20 @@ export const createTaskFromMessage = async (req: Request, res: Response) => {
         success: false,
         message: `No workspace member found with skill: ${requiredSkill}`,
       });
+    }
+
+    // calculate the Manager assigned Deadline
+    const today = new Date();
+    const deadline = new Date(dueDate);
+    const managerDays = Math.ceil(deadline.getTime() - today.getTime()) / (1000 * 3600 * 24);
+    console.log("📅 Manager Assigned Deadline (days):", managerDays);
+
+    let feasibility = "feasible";
+    let suggestedDate = managerDays;
+
+    if(predictiveDays > managerDays){
+      feasibility = "not feasible";
+      suggestedDate = predictiveDays;
     }
 
     // Member Ranking Algorithm
@@ -176,7 +190,10 @@ export const createTaskFromMessage = async (req: Request, res: Response) => {
         currentTaskLoad: bestMember.workLoad,
       },
       predictions:{
-        predictiveDays
+        predictiveDays,
+        managerDeadline: managerDays,
+        feasibility,
+        suggestedDate
       },
     });
   } catch (err: any) {

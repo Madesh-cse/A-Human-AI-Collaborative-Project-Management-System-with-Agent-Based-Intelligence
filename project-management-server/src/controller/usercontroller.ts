@@ -3,7 +3,6 @@ import User from "../model/user";
 import { hash } from "bcrypt";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken"
-import { ref } from "node:process";
 
 // user sign up controller logic here
 
@@ -196,7 +195,35 @@ export const getuserAvatar = async (req: Request, res: Response) => {
   res.status(200).json(user);
 };
 
+// get the user profile and avatar for a top performer in the dashboard
+export const getTopPerformerProfile = async (req: Request, res: Response) => {
+  try {
 
+    const users = await User.find({})
+      .select("name avatar score")
+      .sort({ score: -1 })
+      .limit(5);
+
+    const formattedUsers = users.map((user: any) => ({
+      _id: user._id,
+      name: user.name,
+      score: user.score,
+      avatar: user.avatar
+        ? `http://localhost:5000/uploads/avatar/${user.avatar}`
+        : null
+    }));
+
+    res.status(200).json({
+      topPerformers: formattedUsers
+    });
+
+  } catch (err: any) {
+    console.log(err);
+    res.status(500).json({
+      message: "Failed to fetch top performers"
+    });
+  }
+};
 
 // logout controller
 // Remove refresh token from database
