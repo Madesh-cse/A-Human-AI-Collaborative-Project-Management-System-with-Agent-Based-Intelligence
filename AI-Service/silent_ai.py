@@ -5,135 +5,49 @@ import requests
 app = FastAPI()
 
 # -----------------------------
-# Configuration
+# CONFIG
 # -----------------------------
+
 MODEL_NAME = "phi3:latest"
-
 BASE_URL = "http://127.0.0.1:11434"
-OLLAMA_GENERATE_URL = f"{BASE_URL}/api/generate"
+OLLAMA_URL = f"{BASE_URL}/api/generate"
 
+# -----------------------------
+# TRIGGER WORDS
+# -----------------------------
 TRIGGERS = [
-    "error",
-    "exception",
-    "bug",
-    "stack trace",
-    "failed",
-    "not working",
-    "build failed",
-    "warning",
-
-    # runtime issues
-    "crash",
-    "crashed",
-    "server crash",
-    "runtime error",
-    "unexpected error",
-
-    # debugging phrases
-    "issue",
-    "problem",
-    "something wrong",
-    "broken",
-    "debug",
-    "fix this",
-    "need help",
-
-    # compile/build issues
-    "compile error",
-    "compilation failed",
-    "build error",
-    "build warning",
-    "compile failed",
-
-    # dependency problems
-    "cannot find module",
-    "module not found",
-    "missing dependency",
-    "npm error",
-    "package error",
-
-    # JavaScript / React errors
-    "undefined",
-    "null pointer",
-    "cannot read property",
-    "cannot read properties of undefined",
-    "is not a function",
-    "is not defined",
-
-    # TypeScript errors
-    "type error",
-    "typescript error",
-    "type mismatch",
-    "property does not exist",
-
-    # API / backend errors
-    "500 error",
-    "internal server error",
-    "bad request",
-    "api error",
-    "request failed",
-
-    # database errors
-    "mongodb error",
-    "database error",
-    "duplicate key",
-    "cast to objectid failed",
-    "validation error",
-
-    # authentication issues
-    "unauthorized",
-    "token expired",
-    "jwt error",
-    "auth failed",
-
-    # socket issues
-    "socket error",
-    "connection failed",
-    "websocket error",
-
-    # frontend warnings
-    "react warning",
-    "useeffect warning",
-    "dependency warning"
+    "error","exception","bug","stack trace","failed",
+    "not working","build failed","warning",
+    "crash","runtime error","issue","problem",
+    "compile error","module not found",
+    "cannot read property","undefined",
+    "type error","mongodb error",
+    "duplicate key","internal server error"
 ]
 
+# -----------------------------
+# REQUEST MODEL
+# -----------------------------
 class ChatMessage(BaseModel):
     message: str
-
+    component: str | None = None
+    problem: str | None = None
+    repoOwner: str | None = None
+    repoName: str | None = None
+    githubToken: str | None = None
 
 # -----------------------------
-# Trigger Detection
+# TRIGGER DETECTION
 # -----------------------------
 def should_trigger(message: str):
     return any(word in message.lower() for word in TRIGGERS)
 
-
 # -----------------------------
-# GitHub Issue Search
-# -----------------------------
-def search_github_issue(error_text):
-    try:
-        url = f"https://api.github.com/search/issues?q={error_text}"
-        response = requests.get(url, headers={'User-Agent': 'python-requests'}, timeout=5)
-
-        data = response.json()
-
-        if "items" in data and len(data["items"]) > 0:
-            return data["items"][0]["html_url"]
-
-    except Exception:
-        return None
-
-    return None
-
-
-# -----------------------------
-# StackOverflow Search
+# SEARCH STACKOVERFLOW
 # -----------------------------
 def search_stackoverflow(query):
     try:
         url = "https://api.stackexchange.com/2.3/search/advanced"
-
         params = {
             "order": "desc",
             "sort": "relevance",
@@ -141,95 +55,154 @@ def search_stackoverflow(query):
             "site": "stackoverflow",
             "accepted": "True"
         }
-
-        response = requests.get(url, params=params, timeout=5)
-        data = response.json()
-
+        res = requests.get(url, params=params, timeout=5)
+        data = res.json()
         if "items" in data and len(data["items"]) > 0:
-            question = data["items"][0]
-
-            return {
-                "title": question["title"],
-                "link": question["link"]
-            }
-
+            q = data["items"][0]
+            return {"title": q["title"], "link": q["link"]}
     except Exception:
         return None
-
     return None
 
+# -----------------------------
+# SEARCH GITHUB ISSUES
+# -----------------------------
+def search_github_issue(error):
+    try:
+        url = f"https://api.github.com/search/issues?q={error}"
+        res = requests.get(url, headers={"User-Agent": "python"}, timeout=5)
+        data = res.json()
+        if "items" in data and len(data["items"]) > 0:
+            return data["items"][0]["html_url"]
+    except Exception:
+        return None
+    return None
 
 # -----------------------------
-# Ask Ollama AI
+# FIND COMPONENT FILE IN REPO
 # -----------------------------
-def ask_ollama(message, github_issue, stackoverflow):
+def find_component_file(owner, repo, component, token):
+    if not owner or not repo or not component:
+        return None
+    try:
+        url = f"https://api.github.com/repos/{owner}/{repo}/git/trees/HEAD?recursive=1"
+        headers = {
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json"
+        }
+        res = requests.get(url, headers=headers, timeout=10)
+        data = res.json()
+        for file in data.get("tree", []):
+            path = file.get("path", "").lower()
+            if component.lower() in path and (
+                path.endswith(".tsx") or path.endswith(".jsx") or 
+                path.endswith(".js") or path.endswith(".ts")
+            ):
+                return file["path"]
+    except Exception:
+        return None
+    return None
 
+# -----------------------------
+# GET FILE CODE FROM GITHUB
+# -----------------------------
+def get_file_code(owner, repo, path, token):
+    try:
+        url = f"https://api.github.com/repos/{owner}/{repo}/contents/{path}"
+        headers = {
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github.raw"
+        }
+        res = requests.get(url, headers=headers, timeout=10)
+        if res.status_code == 200:
+            return res.text
+    except Exception:
+        return None
+    return None
+
+# -----------------------------
+# ASK OLLAMA
+# -----------------------------
+def ask_ollama(message, component, problem, component_code, github_issue, stackoverflow):
     github_context = f"GitHub help: {github_issue}" if github_issue else ""
-
-    stack_context = ""
-    if stackoverflow:
-        stack_context = f"StackOverflow: {stackoverflow['title']} ({stackoverflow['link']})"
+    stack_context = f"StackOverflow: {stackoverflow['title']} ({stackoverflow['link']})" if stackoverflow else ""
 
     prompt = f"""
+You are a senior software engineer.
+
 User error:
 {message}
+
+Component:
+{component}
+
+Detected problem:
+{problem}
+
+Component Code:
+{component_code}
 
 {github_context}
 {stack_context}
 
-Explain the fix in 2 short steps.
+Explain the bug and give the fix in 2 short steps.
 """
 
     payload = {
         "model": MODEL_NAME,
         "prompt": prompt,
         "stream": False,
-        "options": {
-            "num_predict": 80,
-            "temperature": 0.4,
-            "num_thread": 4
-        }
+        "options": {"num_predict": 120, "temperature": 0.4}
     }
 
     try:
-
-        response = requests.post(OLLAMA_GENERATE_URL, json=payload, timeout=120)
-
-        if response.status_code == 404:
-            return f"❌ Model '{MODEL_NAME}' not found. Run 'ollama pull {MODEL_NAME}'"
-
-        response.raise_for_status()
-
-        return response.json().get("response", "").strip()
-
+        res = requests.post(OLLAMA_URL, json=payload, timeout=300)
+        res.raise_for_status()
+        return res.json().get("response", "").strip()
     except requests.exceptions.ConnectionError:
         return "❌ Ollama is not running. Start with 'ollama serve'"
     except Exception as e:
         return f"❌ Error: {str(e)}"
 
-
 # -----------------------------
-# API Endpoint
+# API ENDPOINT
 # -----------------------------
 @app.post("/silent-ai")
 def silent_ai(data: ChatMessage):
-
-    print(f"📩 Received: {data.message}")
+    print("📩 Message:", data.message)
+    print("📦 Component:", data.component)
+    print("⚠ Problem:", data.problem)
 
     if not should_trigger(data.message):
         return {"reply": None}
 
+    # Search resources
     github_issue = search_github_issue(data.message)
-
     stackoverflow = search_stackoverflow(data.message)
 
-    suggestion = ask_ollama(data.message, github_issue, stackoverflow)
+    # Find repo component
+    component_file = find_component_file(
+        data.repoOwner, data.repoName, data.component, data.githubToken
+    )
 
-    print(f"🤖 AI: {suggestion}")
+    component_code = None
+    if component_file:
+        print("📂 Found file:", component_file)
+        component_code = get_file_code(
+            data.repoOwner, data.repoName, component_file, data.githubToken
+        )
+
+    # Ask AI
+    suggestion = ask_ollama(
+        data.message, data.component, data.problem,
+        component_code, github_issue, stackoverflow
+    )
+
+    print("🤖 AI:", suggestion)
 
     return {
         "reply": suggestion,
+        "file": component_file,
         "github": github_issue,
         "stackoverflow": stackoverflow
     }
-# Run with: python -m uvicorn silent_ai:app --reload --port 8001
