@@ -57,3 +57,4 @@ def predict(task: TaskInput):
             "developer_experience": task.developer_experience
         }
     }
+# python -m uvicorn predict_ai:app --reload --port 8000
