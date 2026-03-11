@@ -1,5 +1,7 @@
 import { Server, Socket } from "socket.io";
 import Message from "../model/message";
+import { extractProblemAndComponent } from "../util/extractProblems";
+import WorkSpace from "../model/workspace";
 import axios from "axios";
 
 export const conversationSocket = (io: Server, socket: Socket) => {
@@ -36,9 +38,33 @@ export const conversationSocket = (io: Server, socket: Socket) => {
       // 📡 Broadcast immediately (NON BLOCKING)
       io.to(conversationId).emit("recieve-message", populatedMessage);
 
+      // Extract the component name and problems
+      const { component, problem } = extractProblemAndComponent(text);
+
+      let repoOwner = null;
+      let repoName = null;
+      let githubToken = null;
+
+      // get the repo detials
+      const workspace = await WorkSpace.findById(workspaceId);
+      if(!workspace?.github?.connected || !workspace.github?.repos.length){
+        console.log("⚠ GitHub not connected or repo missing");
+      }
+      else{
+        const repo = workspace.github.repos[0];
+        [repoOwner,repoName] = repo.fullName.split("/");
+        githubToken = workspace.github.accessToken;
+      }
       // AI trigger suggestion: we sending a data to the AI service for Slient AI
       axios.post("http://localhost:8001/silent-ai",{
         message: text,
+        component,
+        problem,
+        repoOwner,
+        repoName,
+        githubToken
+
+
       }).then(async(aires)=>{
         const aiReply = aires.data.reply;
         const stackoverflow = aires.data.stackoverflow;
