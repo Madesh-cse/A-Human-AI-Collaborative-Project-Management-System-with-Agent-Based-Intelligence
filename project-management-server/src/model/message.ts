@@ -10,12 +10,25 @@ const messageSchema = new Schema({
   sender: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "User",
-    required: true,
+    required: false,
+  },
+  senderName:{
+    type: String,
+    default: "User"
   },
   text: {
     type: String,
     required: true,
   },
+  isAI:{
+    type: Boolean,
+    default: false
+  },
+  github: String,
+  stackoverflow:{
+    title: String,
+    link: String
+  }
 },{ timestamps: true });
 
 const Message = mongoose.model("Message", messageSchema );
