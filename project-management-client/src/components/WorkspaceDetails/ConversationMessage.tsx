@@ -13,10 +13,18 @@ interface Message {
   _id: string;
   text: string;
   sender: {
-    _id: string;
+    _id?: string;
     name: string;
   };
+  senderName?: string;
+  isAI?: boolean;
   createdAt: string;
+
+  stackoverflow?: {
+    title: string;
+    link: string;
+  };
+  github?: string;
 }
 
 const getDayLabel = (dateString: string) => {
@@ -34,12 +42,12 @@ const getDayLabel = (dateString: string) => {
 
 function ConversationMessage() {
   const { dmId } = useParams<{ dmId: string }>();
-  const {workspaceId} = useParams<{workspaceId: string}>()
+  const { workspaceId } = useParams<{ workspaceId: string }>();
   const location = useLocation();
   const bottomRef = useRef<HTMLDivElement>(null);
 
   const [dmName, setDmName] = useState<string | null>(
-    location.state?.dmName ?? null
+    location.state?.dmName ?? null,
   );
 
   const [messages, setMessages] = useState<Message[]>([]);
@@ -55,7 +63,7 @@ function ConversationMessage() {
       const token = localStorage.getItem("userAuthToken");
       const res = await axios.get(
         `http://localhost:5000/api/conversation/${dmId}`,
-        { headers: { Authorization: `Bearer ${token}` } }
+        { headers: { Authorization: `Bearer ${token}` } },
       );
       setDmName(res.data.name);
     };
@@ -69,10 +77,9 @@ function ConversationMessage() {
 
     const fetchMessage = async () => {
       const token = localStorage.getItem("userAuthToken");
-      const res = await axios.get(
-        `http://localhost:5000/api/message/${dmId}`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      const res = await axios.get(`http://localhost:5000/api/message/${dmId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       setMessages(res.data.messages);
     };
 
@@ -89,6 +96,7 @@ function ConversationMessage() {
     socket.emit("join-conversation", dmId);
 
     socket.on("recieve-message", (message: Message) => {
+      console.log("CLIENT RECEIVED:", message);
       setMessages((prev) => [...prev, message]);
     });
 
@@ -102,7 +110,7 @@ function ConversationMessage() {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  /* Group Messages */
+  /* Group Messages by Day */
   const groupedMessages = useMemo(() => {
     return messages.reduce((groups: any, msg) => {
       const day = getDayLabel(msg.createdAt);
@@ -114,7 +122,6 @@ function ConversationMessage() {
 
   return (
     <div className="chat-container">
-      
       {/* Header */}
       <div className="chat-header-flex">
         <div className="chat-header-name">
@@ -133,7 +140,7 @@ function ConversationMessage() {
         </div>
       </div>
 
-      {/* Tabs BELOW HEADER */}
+      {/* Tabs */}
       <div className="chat-tabs">
         <button
           className={`tab-btn ${activeTab === "chat" ? "active" : ""}`}
@@ -150,9 +157,7 @@ function ConversationMessage() {
           }}
         >
           ✅ Tasks
-          {unreadCount > 0 && (
-            <span className="task-badge">{unreadCount}</span>
-          )}
+          {unreadCount > 0 && <span className="task-badge">{unreadCount}</span>}
         </button>
       </div>
 
@@ -166,33 +171,76 @@ function ConversationMessage() {
                   <span>{day}</span>
                 </div>
 
-                {msgs.map((msg: Message) => (
-                  <div key={msg._id} className="slack-message">
-                    <div className="avatar">
-                      {msg.sender.name.charAt(0).toUpperCase()}
-                    </div>
+                {msgs.map((msg: Message) => {
+                  const isAI = msg.isAI;
 
-                    <div className="message-content">
-                      <div className="message-header">
-                        <span className="username">
-                          {msg.sender.name}
-                        </span>
-                        <span className="timestamp">
-                          {new Date(msg.createdAt).toLocaleTimeString([], {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                        </span>
+                  return (
+                    <div
+                      key={msg._id}
+                      className={`slack-message ${isAI ? "ai-message" : ""}`}
+                    >
+                      <div className="avatar">
+                        {isAI ? "🤖" : msg.sender.name?.charAt(0).toUpperCase()}
                       </div>
 
-                      <div className="message-text">
-                        {msg.text}
+                      <div className="message-content">
+                        <div className="message-header">
+                          <span className="username">
+                           {isAI ? msg.senderName || "AI Assistant" : msg.sender?.name}
+                          </span>
+
+                          <span className="timestamp">
+                            {new Date(msg.createdAt).toLocaleTimeString([], {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </span>
+                        </div>
+                        <div className="message-text">
+                          {/* AI Reply */}
+                          {msg.text.split("\n").map((line, index) => (
+                            <div key={index}>{line}</div>
+                          ))}
+
+                          {/* StackOverflow Link */}
+                          {msg.stackoverflow && (
+                            <div className="stackoverflow-box">
+                              <p className="so-title">🔎 StackOverflow:</p>
+
+                              <a
+                                href={msg.stackoverflow.link}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="so-link"
+                              >
+                                {msg.stackoverflow.title}
+                              </a>
+                            </div>
+                          )}
+
+                          {/* GitHub Link */}
+                          {msg.github && (
+                            <div className="github-box">
+                              <p className="github-title">🐙 GitHub Issue:</p>
+
+                              <a
+                                href={msg.github}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="github-link"
+                              >
+                                View related issue
+                              </a>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             ))}
+
             <div ref={bottomRef} />
           </div>
         ) : (
@@ -200,13 +248,12 @@ function ConversationMessage() {
         )}
       </div>
 
-      {/* Editor ONLY for Chat */}
+      {/* Editor */}
       {activeTab === "chat" && (
         <div className="Editor-box">
           <ChatInput conversationId={dmId!} workspaceId={workspaceId!} />
         </div>
       )}
-
     </div>
   );
 }
