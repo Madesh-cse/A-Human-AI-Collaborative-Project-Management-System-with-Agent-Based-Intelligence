@@ -36,6 +36,45 @@ export const conversationSocket = (io: Server, socket: Socket) => {
       // 📡 Broadcast immediately (NON BLOCKING)
       io.to(conversationId).emit("recieve-message", populatedMessage);
 
+      // AI trigger suggestion: we sending a data to the AI service for Slient AI
+      axios.post("http://localhost:8001/silent-ai",{
+        message: text,
+      }).then(async(aires)=>{
+        const aiReply = aires.data.reply;
+        const stackoverflow = aires.data.stackoverflow;
+        const github = aires.data.github;
+
+        if(!aiReply){
+          return
+        }
+
+        // Save the AI response as a message in the database
+        const aiMessageDB = await Message.create({
+          conversationId,
+          text: aiReply,
+          senderName: "AI-Assistant",
+          isAI: true,
+          github: github || null,
+          stackoverflow: stackoverflow || null
+        })
+
+        console.log("AI Response",aires.data );
+        // If Ai has a reply we will send a data to a  client
+        const aiMessage = {
+          ...aiMessageDB.toObject(),
+          sender:{
+            id:"ai-bot",
+            name: "AI-Assistant"
+          }
+        };
+        // Broadcast the AI response to the conversation room
+        io.to(conversationId).emit("recieve-message", aiMessage);
+        console.log("🤖 AI Reply Sent:", aiReply);
+      })
+      .catch((err)=>{
+        console.error("❌ Slient AI Service Failed:", err?.response?.data || err.message);
+      })
+
       // 🤖 AI Trigger (Async - Non blocking)
       if (text.startsWith("/")) {
         console.log("🤖 AI Trigger Detected");
