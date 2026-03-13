@@ -15,6 +15,7 @@ import GitHubRepoActivity from './components/GitHub-Integration/GitHubRepoActivi
 import { connectSocket } from './Socket/Socket'
 import { useEffect } from 'react'
 import TaskAllocationDashBoard from './components/Task/TaskAllocationDashBoard'
+import Dashboard from './components/DashBoard/DashBoard'
 
 function App() {
   useEffect(() => {
@@ -55,6 +56,7 @@ function App() {
           element={<WorkSpaceSettings />}
         />
         <Route path="/workspace/:workspaceId/activity" element={<TaskAllocationDashBoard/>}></Route>
+         <Route path="/workspace/:workspaceId/admin-dashboard" element={<Dashboard />} />
         <Route
           path="/workspace/:workspaceId/integrations/github"
           element={<GitHubIntegration />}
