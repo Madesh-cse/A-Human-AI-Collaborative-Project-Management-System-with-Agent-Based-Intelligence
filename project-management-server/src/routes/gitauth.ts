@@ -211,6 +211,52 @@ GitHubAuthrouter.get("/issues/:workspaceId/:owner/:repo", async(req:Request, res
         console.log("Error fetching issues:", error);
         return res.status(500).json({message:"Failed to fetch GitHub issues"});
     }
-})
+});
+
+// fetch the commit from the webhook and display in the client
+GitHubAuthrouter.post("/dashboard-webhook", async (req: Request, res: Response) => {
+  try {
+
+    const event = req.headers["x-github-event"];
+    const payload = req.body;
+
+    if (event !== "push") {
+      return res.status(200).send("Ignored");
+    }
+
+    const repo = payload.repository.name;
+    const owner = payload.repository.owner.login;
+
+    const commits = payload.commits || [];
+
+    const io = req.app.get("io");
+
+    commits.forEach((commit: any) => {
+
+      const commitData = {
+        author: commit.author.name,
+        message: commit.message,
+        filesChanged: [
+          ...commit.added,
+          ...commit.modified,
+          ...commit.removed
+        ],
+        repo,
+        owner,
+        date: commit.timestamp
+      };
+
+      io.emit("dashboard:new-commit", commitData);
+
+      console.log("📊 Dashboard Commit:", commitData);
+    });
+
+    res.status(200).send("Dashboard webhook received");
+
+  } catch (err) {
+    console.error("Dashboard webhook error:", err);
+    res.sendStatus(500);
+  }
+});
 export default GitHubAuthrouter;
 
