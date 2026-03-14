@@ -42,7 +42,6 @@ export function extractProblemAndComponent(message: string) {
     }
 
   }
-
   return {
     component,
     problem
