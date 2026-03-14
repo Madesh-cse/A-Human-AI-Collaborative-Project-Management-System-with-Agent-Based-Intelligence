@@ -427,3 +427,62 @@ export const getTaskStatusCount = async (
     });
   }
 };
+
+// Get the task status of complete and in-progress task status from the Db
+export const GetTaskStatusLink = async(req:Request, res:Response)=>{
+
+  try{
+    const {workspaceId} = req.params;
+
+    if(!workspaceId){
+        return res.status(404).json({
+        message:"WorkspaceId is Not Found"
+      } )
+    }
+    const tasks = await TaskschemaData.find({
+      status: { $in : ["complete","in-progress"]},
+   })
+    return res.status(200).json({
+     success:"true",
+     tasks: tasks
+    } )
+  }
+  catch(err:any){
+    console.log(err);
+    return res.status(500).json({
+      success: "false",
+      messsgae:"Task is not found based on status complete and in-progress"
+    })
+  }
+}
+
+// Get the Task from the workspaceId
+export const getTasksByWorkspace = async (req: Request, res: Response) => {
+  try {
+    const { workspaceId } = req.params;
+
+    if (!workspaceId) {
+      return res.status(400).json({
+        success: false,
+        message: "Workspace ID is required",
+      });
+    }
+
+    const tasks = await TaskschemaData.find({ workspaceId })
+      .populate("assignedTo", "name email")
+      .populate("createdBy", "name email");
+
+    return res.status(200).json({
+      success: true,
+      count: tasks.length,
+      tasks,
+    });
+  } catch (err: any) {
+    console.error(err);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch tasks for workspace",
+    });
+  }
+};
+

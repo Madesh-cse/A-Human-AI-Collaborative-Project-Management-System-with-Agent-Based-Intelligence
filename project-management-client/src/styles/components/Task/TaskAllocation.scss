@@ -1,32 +1,35 @@
+// Variables for consistency
+$purple-primary: #4a154b;
+$purple-dark: #2b0a2e;
+$purple-deep: #120516;
+$accent-blue: #36c5f0;
+$card-bg: #1c1f26;
+$border-light: rgba(255, 255, 255, 0.08);
+
 .ai-dashboard {
   display: grid;
   grid-template-columns: 240px 1fr 300px;
   min-height: 100vh;
   font-family: "Inter", sans-serif;
-
-  background: radial-gradient(
-    circle at top,
-    #4a154b,
-    #2b0a2e 40%,
-    #120516 90%
-  );
-
+  background: radial-gradient(circle at top, $purple-primary, $purple-dark 40%, $purple-deep 90%);
   color: #e5e7eb;
+
+  // TABLET: Stack to 2 columns
+  @media (max-width: 1100px) {
+    grid-template-columns: 240px 1fr;
+  }
+
+  // MOBILE/SMALL TABLET: Stack to 1 column
+  @media (max-width: 992px) {
+    grid-template-columns: 1fr;
+  }
 }
 
-
 .sidebar-task {
-  background: linear-gradient(
-    180deg,
-    #4a154b,
-    #3f0e40,
-    #2b0a2e
-  );
-
+  background: linear-gradient(180deg, $purple-primary, #3f0e40, $purple-dark);
   color: white;
   padding: 30px;
-
-  border-right: 1px solid rgba(255,255,255,0.08);
+  border-right: 1px solid $border-light;
 
   .logo {
     margin-bottom: 40px;
@@ -44,15 +47,48 @@
       border-radius: 6px;
       cursor: pointer;
       transition: 0.2s;
+      white-space: nowrap;
 
       &:hover {
-        background: rgba(255,255,255,0.08);
+        background: rgba(255, 255, 255, 0.08);
       }
     }
 
     .active {
       background: #611f69;
-      border-left: 3px solid #36c5f0;
+      border-left: 3px solid $accent-blue;
+    }
+  }
+
+  // RESPONSIVE SIDEBAR: Becomes a horizontal top-nav
+  @media (max-width: 992px) {
+    padding: 15px 20px;
+    border-right: none;
+    border-bottom: 1px solid $border-light;
+
+    .logo {
+      margin-bottom: 15px;
+      text-align: center;
+    }
+
+    ul {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 5px;
+      
+      // Hide scrollbar but keep functionality
+      &::-webkit-scrollbar { display: none; }
+
+      li {
+        margin-bottom: 0;
+        padding: 8px 15px;
+      }
+
+      .active {
+        border-left: none;
+        border-bottom: 3px solid $accent-blue;
+      }
     }
   }
 }
@@ -62,8 +98,12 @@
   background: rgba(18, 20, 25, 0.9);
   margin: 20px;
   border-radius: 12px;
-  border: 1px solid rgba(255,255,255,0.05);
+  border: 1px solid rgba(255, 255, 255, 0.05);
 
+  @media (max-width: 768px) {
+    padding: 20px;
+    margin: 10px;
+  }
 }
 
 .stats {
@@ -72,40 +112,49 @@
   margin-bottom: 30px;
 
   .card {
-    background: #1c1f26;
+    background: $card-bg;
     padding: 20px;
     border-radius: 10px;
     flex: 1;
-    border: 1px solid rgba(255,255,255,0.06);
+    border: 1px solid rgba(255, 255, 255, 0.06);
     transition: 0.2s;
 
     &:hover {
-      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
       transform: translateY(-3px);
     }
 
-    p {
-      color: #9ca3af;
-      font-size: 14px;
-    }
+    p { color: #9ca3af; font-size: 14px; }
+    h2 { margin-top: 10px; color: white; font-weight: 600; }
+  }
 
-    h2 {
-      margin-top: 10px;
-      color: white;
-      font-weight: 600;
-    }
+  @media (max-width: 992px) {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (max-width: 580px) {
+    grid-template-columns: 1fr;
   }
 }
 
 .task-create {
-  background: #1c1f26;
+  background: $card-bg;
   padding: 25px;
   border-radius: 10px;
   margin-bottom: 30px;
-  border: 1px solid rgba(255,255,255,0.05);
+  border: 1px solid rgba(255, 255, 255, 0.05);
 
-  input,
-  select {
+  .row {
+    display: flex;
+    gap: 10px;
+    
+    @media (max-width: 768px) {
+      flex-direction: column;
+    }
+  }
+
+  input, select {
     width: 100%;
     padding: 10px;
     margin-top: 10px;
@@ -114,49 +163,44 @@
     border: 1px solid #333;
     color: white;
     font-size: 14px;
+
+    &:focus {
+      outline: none;
+      border-color: $accent-blue;
+    }
   }
 
-  input:focus,
-  select:focus {
-    outline: none;
-    border-color: #36c5f0;
-  }
-  .row {
-    display: flex;
-    gap: 10px;
-  }
   button {
     margin-top: 15px;
     background: #611f69;
     color: white;
     border: none;
-    padding: 12px;
+    padding: 12px 25px;
     border-radius: 6px;
     cursor: pointer;
     transition: 0.2s;
-    &:hover {
-      background: #7a2b87;
-    }
+    font-weight: 600;
+
+    &:hover { background: #7a2b87; }
+    
+    @media (max-width: 480px) { width: 100%; }
   }
 }
 
 .ai-result {
-  background: #1c1f26;
+  background: $card-bg;
   padding: 25px;
   border-radius: 10px;
-  border: 1px solid rgba(255,255,255,0.05);
+  border: 1px solid rgba(255, 255, 255, 0.05);
 
   ul {
     margin-top: 10px;
-    li {
-      margin-bottom: 8px;
-      color: #d1d5db;
-    }
+    li { margin-bottom: 8px; color: #d1d5db; }
   }
 
   .success {
     margin-top: 15px;
-    background: rgba(46,182,125,0.15);
+    background: rgba(46, 182, 125, 0.15);
     color: #2eb67d;
     padding: 12px;
     border-radius: 6px;
@@ -165,47 +209,42 @@
 }
 
 .right-panel {
-  background: rgba(20,20,25,0.95);
+  background: rgba(20, 20, 25, 0.95);
   padding: 30px;
-  border-left: 1px solid rgba(255,255,255,0.06);
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
   color: white;
 
-  h3 {
-    margin-bottom: 15px;
-  }
+  h3 { margin-bottom: 15px; }
 
   .user {
     display: flex;
     align-items: center;
     gap: 12px;
     margin-top: 20px;
+
     img {
       width: 40px;
       height: 40px;
       border-radius: 50%;
       object-fit: cover;
     }
-    p {
-      margin: 0;
-      font-weight: 600;
-    }
-    span {
-      font-size: 13px;
-      color: #9ca3af;
-    }
 
+    p { margin: 0; font-weight: 600; }
+    span { font-size: 13px; color: #9ca3af; }
   }
 
+  // RESPONSIVE: Move panel to bottom or hidden
+  @media (max-width: 1100px) {
+    grid-column: span 2;
+    border-left: none;
+    border-top: 1px solid $border-light;
+  }
+
+  @media (max-width: 992px) {
+    grid-column: span 1;
+  }
 }
 
-
-/* SCROLLBAR */
-
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #3f0e40;
-  border-radius: 10px;
-}
+/* GLOBAL SCROLLBAR */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-thumb { background: #3f0e40; border-radius: 10px; }
