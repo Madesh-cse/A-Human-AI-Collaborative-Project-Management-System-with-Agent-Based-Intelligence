@@ -1,6 +1,7 @@
 import axios from "axios";
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 interface TopPerformer {
   _id: string;
@@ -186,7 +187,11 @@ function TaskAllocationDashBoard() {
         <h2 className="logo">Admin Panel</h2>
 
         <ul>
-          <li>Dashboard</li>
+          <li>
+            <Link to={`/workspace/${workspaceId}/admin-dashboard`}>
+              Dashboard
+            </Link>
+          </li>
           <li>Members</li>
           <li>Tasks</li>
           <li className="active">AI Task Assign</li>
@@ -197,7 +202,6 @@ function TaskAllocationDashBoard() {
       {/* Main Content */}
       <div className="sidebar-task-main-content">
         <h1>AI Task Allocation</h1>
-
         {/* Stats */}
         <div className="stats">
           <div className="card">
