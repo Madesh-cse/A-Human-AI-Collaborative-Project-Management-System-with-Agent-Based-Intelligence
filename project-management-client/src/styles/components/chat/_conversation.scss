@@ -241,6 +241,38 @@
           line-height: 1.45;
           color: #cbd5f5;
           word-wrap: break-word;
+
+          .stackoverflow-box {
+            margin-top: 8px;
+            padding: 8px;
+            background: #fff8e6;
+            border-left: 4px solid #f48024;
+            border-radius: 4px;
+          }
+
+          .so-title {
+            font-weight: 600;
+            font-size: 13px;
+          }
+
+          .so-link {
+            color: #f48024;
+            text-decoration: none;
+            font-size: 13px;
+          }
+
+          .so-link:hover {
+            text-decoration: underline;
+          }
+
+          .github-box {
+            margin-top: 6px;
+          }
+
+          .github-link {
+            color: #FFF;
+            font-size: 13px;
+          }
         }
       }
     }
@@ -299,156 +331,215 @@
     color: #9ca3af;
     margin-top: 20px;
   }
-  .task-card {
-    background: rgba(34, 37, 41, 0.9);
-    backdrop-filter: blur(6px);
-    border-radius: 12px;
-    padding: 12px 14px;
-    margin-bottom: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    cursor: pointer;
-    transition: all 0.2s ease;
-    position: relative;
 
-    &:hover {
-      background: #2f343c;
-      transform: translateY(-2px);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-    }
+.task-card {
+  background: rgba(34, 37, 41, 0.9);
+  backdrop-filter: blur(6px);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 
-    // Left accent bar (Slack style)
-    &::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 0;
-      height: 100%;
-      width: 3px;
-      background: #3b82f6;
-      border-radius: 10px 0 0 10px;
-    }
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+
+  animation: popIn 0.25s ease;
+
+  &:hover {
+    background: #2f343c;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
   }
-
-  // Title
-  .task-title {
-    font-size: 14px;
-    font-weight: 600;
-    color: #f9fafb;
-    margin-bottom: 4px;
-    line-height: 1.2;
-  }
-
-  // Description
-  .task-desc {
-    font-size: 12px;
-    color: #9ca3af;
-    margin-bottom: 6px;
-    line-height: 1.4;
-  }
-
-  // Meta (time, author)
-  .task-meta {
-    font-size: 11px;
-    color: #6b7280;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .task-card::before {
+  &::before {
     content: "";
-    width: 6px;
-    height: 6px;
-    background: #22c55e;
-    border-radius: 50%;
-    display: inline-block;
-    margin-right: 6px;
+    position: absolute;
+    left: 0;
+    top: 6px;
+    bottom: 6px;
+    width: 4px;
+    background: #3b82f6;
+    border-radius: 6px;
   }
-  .status-badge {
-    padding: 4px 10px;
-    border-radius: 20px;
-    font-size: 12px;
-    text-transform: capitalize;
-    font-weight: 500;
-  }
-  .status-badge.accepted {
-    background: rgba(45, 108, 223, 0.12);
-    color: #3b82f6;
-    border: 1px solid rgba(59, 130, 246, 0.4);
-    border-radius: 20px;
-    padding: 4px 12px;
-    font-size: 12px;
-    font-weight: 600;
-    display: inline-block;
-    margin-bottom: 10px;
-    transition: all 0.2s ease;
-  }
+}
 
-  .status-badge.accepted:hover {
+.task-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f9fafb;
+  line-height: 1.3;
+}
+
+.task-desc {
+  font-size: 12.5px;
+  color: #9ca3af;
+  line-height: 1.4;
+}
+.task-meta {
+  font-size: 11px;
+  color: #6b7280;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.due-date {
+  font-weight: 500;
+  color: #fbbf24;
+}
+
+
+.status-badge {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  text-transform: capitalize;
+  font-weight: 600;
+  display: inline-block;
+  margin-bottom: 8px;
+  transition: all 0.2s ease;
+}
+
+
+.status-badge.accepted {
+  background: rgba(59, 130, 246, 0.12);
+  color: #3b82f6;
+  border: 1px solid rgba(59, 130, 246, 0.35);
+
+  &:hover {
     background: rgba(59, 130, 246, 0.2);
   }
+}
 
-  .status-badge.in-progress {
-    background: rgba(245, 158, 11, 0.12);
-    color: #fbbf24;
-    border: 1px solid rgba(245, 158, 11, 0.4);
-    backdrop-filter: blur(4px);
-    margin-bottom: 10px;
+
+.status-badge.in-progress {
+  background: rgba(245, 158, 11, 0.12);
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+
+.status-badge.completed {
+  background: rgba(34, 197, 94, 0.15);
+  color: #22c55e;
+  border: 1px solid rgba(34, 197, 94, 0.35);
+}
+
+.status-badge.rejected {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+.task-btn {
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  margin-top: 6px;
+  transition: all 0.2s ease;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
+}
 
-  .status-badge.completed {
-    background: #22c55e;
-  }
+.reject-btn {
+  background: rgba(239, 68, 68, 0.12);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  padding: 6px 14px;
+  margin-left: 7px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
 
-  .status-badge.rejected {
+  &:hover:not(:disabled) {
     background: #ef4444;
+    color: #fff;
+    border-color: #ef4444;
   }
-  .task-btn {
-    padding: 6px 14px;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+
+.start-btn {
+  background: #3b82f6;
+  color: white;
+
+  &:hover:not(:disabled) {
+    background: #2563eb;
+  }
+}
+
+.complete-btn {
+  background: #16a34a;
+  color: white;
+
+  &:hover:not(:disabled) {
+    background: #15803d;
+  }
+}
+
+.completed-label {
+  margin-top: 6px;
+  color: #22c55e;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.reject-box {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  textarea {
+    resize: none;
+    border-radius: 6px;
+    border: 1px solid #444;
+    background: #1f2226;
+    color: #e5e7eb;
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+
+  button {
+    align-self: flex-end;
+    padding: 4px 10px;
+    font-size: 12px;
     border-radius: 6px;
     border: none;
+    background: #ef4444;
+    color: white;
     cursor: pointer;
-    font-size: 13px;
-    font-weight: 500;
-    transition: 0.2s ease;
 
-    &:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
+    &:hover {
+      background: #dc2626;
     }
   }
+}
 
-  .start-btn {
-    background: #3b82f6;
-    color: white;
-
-    &:hover:not(:disabled) {
-      background: #2563eb;
-    }
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
   }
-
-  .complete-btn {
-    background: #16a34a;
-    color: white;
-
-    &:hover:not(:disabled) {
-      background: #15803d;
-    }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
-  .completed-label {
-    color: #22c55e;
-    font-weight: 600;
-    font-size: 14px;
-  }
-
-  @keyframes popIn {
-    from {
-      opacity: 0;
-      transform: translateY(5px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
+}
 }
