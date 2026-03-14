@@ -1,0 +1,506 @@
+.dashboard {
+  font-family: "Inter", sans-serif;
+  background: radial-gradient(circle at top, #4a154b, #2b0a2e 40%, #120516 90%);
+  min-height: 100vh;
+  color: #e5e7eb;
+}
+
+/* NAVBAR */
+
+.dashboard-navbar {
+  height: 60px;
+  background: #4a154b;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 25px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dashboard-navbar .logo {
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.dashboard-nav-links span {
+  margin: 0 15px;
+  cursor: pointer;
+  opacity: 0.8;
+}
+
+.dashboard-nav-links span:hover {
+  opacity: 1;
+}
+
+.dashboard-nav-links .active {
+  border-bottom: 2px solid #36c5f0;
+}
+
+.nav-right img {
+  border-radius: 50%;
+  margin-left: 10px;
+}
+
+.icon {
+  margin-left: 10px;
+  cursor: pointer;
+}
+
+/* MAIN CONTENT */
+
+.dashboard-content {
+  display: grid;
+  grid-template-columns: 1.5fr 2fr 1.2fr;
+  gap: 20px;
+  padding: 25px;
+}
+
+/* COMMIT SECTION */
+
+.dashboard-commit-section h2 {
+  margin-bottom: 15px;
+}
+
+.dashboard-commit-card {
+  background: #1c1f26;
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  transition: 0.25s;
+}
+
+.dashboard-commit-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+}
+
+.dashboard-commit-card ul {
+  margin-top: 8px;
+}
+
+.dashboard-commit-card li {
+  margin: 5px 0;
+  color: #cbd5e1;
+}
+
+/* PAGINATION */
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.pagination button {
+  padding: 6px 14px;
+  border: none;
+  border-radius: 6px;
+  background: #611f69;
+  color: white;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.pagination button:hover {
+  background: #7a2b87;
+}
+
+.pagination button:disabled {
+  background: #555;
+  cursor: not-allowed;
+}
+
+/* LINKED TASK */
+
+.dashboard-linked-tasks {
+  background: #1c1f26;
+  padding: 15px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  margin-top: 12px;
+}
+
+.dashboard-task {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+/* TASK STATUS */
+
+.status {
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.progress {
+  background: #ecb22e;
+  color: white;
+}
+
+.done {
+  background: #2eb67d;
+  color: white;
+}
+
+/* MIDDLE SECTION */
+
+.dashboard-middle-section {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.dashboard-card {
+  background: #1c1f26;
+  padding: 18px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.dashboard-risk {
+  background: rgba(236, 178, 46, 0.15);
+  border: 1px solid rgba(236, 178, 46, 0.3);
+}
+
+.fill {
+  height: 100%;
+  border-radius: 6px;
+}
+
+.fill.blue {
+  width: 75%;
+  background: #36c5f0;
+}
+
+.fill.green {
+  width: 65%;
+  background: #2eb67d;
+}
+
+.prediction {
+  margin-top: 10px;
+  color: #2eb67d;
+  font-weight: 500;
+}
+
+
+.task-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.status-task{
+  position: relative;
+  padding: 12px 12px 12px 16px;
+  background: rgba(255,255,255,0.03);
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.05);
+  transition: all 0.2s ease;
+}
+
+.status-task::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:0;
+  bottom:0;
+  width:4px;
+  border-radius:10px 0 0 10px;
+}
+
+.status-task:hover {
+  transform: translateY(-3px);
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+
+.status-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+
+.task-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.task-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+}
+
+.assigned-user {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.task-due {
+  font-size: 11px;
+  color: #fbbf24;
+}
+
+.task-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.created-by {
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.status {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.status-task.pending::before{
+  background:#94a3b8;
+}
+
+.status-task.accepted::before{
+  background:#3b82f6;
+}
+
+.status-task.in-progress::before{
+  background:#f59e0b;
+}
+
+.status-task.completed::before{
+  background:#22c55e;
+}
+
+.status-task.rejected::before{
+  background:#ef4444;
+}
+
+.status.pending {
+  background: rgba(148, 163, 184, 0.2);
+  color: #94a3b8;
+}
+
+.status.accepted {
+  background: rgba(59, 130, 246, 0.2);
+  color: #60a5fa;
+}
+
+.status.in-progress {
+  background: rgba(236, 178, 46, 0.2);
+  color: #fbbf24;
+}
+
+.status.completed {
+  background: rgba(46, 182, 125, 0.2);
+  color: #2eb67d;
+}
+
+.status.rejected {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+
+@media (max-width: 768px) {
+  .task-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dashboard-right-section {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.member {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.member img {
+  border-radius: 50%;
+}
+
+/* STATS */
+
+.stats {
+  display: flex;
+  gap: 10px;
+}
+
+.box {
+  background: #1c1f26;
+  flex: 1;
+  text-align: center;
+  padding: 15px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.box h4 {
+  font-size: 14px;
+  color: #9ca3af;
+}
+
+.box p {
+  font-size: 24px;
+  font-weight: 600;
+  margin-top: 5px;
+  color: white;
+}
+
+/* SCROLLBAR */
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #3f0e40;
+  border-radius: 10px;
+}
+
+/* =========================
+   LARGE TABLET / SMALL LAPTOP
+========================= */
+
+@media (max-width: 1200px) {
+  .dashboard-content {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .dashboard-right-section {
+    grid-column: span 2;
+  }
+}
+
+/* =========================
+   REFINED RESPONSIVE STYLES
+========================= */
+
+/* LARGE TABLETS / SMALL LAPTOPS (Max 1200px) */
+@media (max-width: 1200px) {
+  .dashboard-content {
+    /* Switch to two columns: Left & Middle on top, Right below */
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .dashboard-right-section {
+    grid-column: span 2;
+  }
+
+  .stats {
+    flex-direction: row; /* Keep stats horizontal if there's room */
+  }
+}
+
+/* TABLETS (Max 992px) */
+@media (max-width: 992px) {
+  .dashboard-content {
+    /* Single column for everything */
+    grid-template-columns: 1fr;
+    padding: 20px;
+  }
+
+  .dashboard-right-section {
+    grid-column: span 1;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr); /* 2x2 grid for stats */
+    gap: 15px;
+  }
+}
+
+/* MOBILE (Max 768px) */
+@media (max-width: 768px) {
+  .dashboard-navbar {
+    height: auto;
+    flex-direction: column;
+    padding: 15px;
+    gap: 15px;
+    text-align: center;
+  }
+
+  .dashboard-nav-links {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    overflow-x: auto; /* Allow scrolling if links are too wide */
+    white-space: nowrap;
+    padding-bottom: 5px;
+  }
+
+  .dashboard-nav-links span {
+    margin: 0 10px;
+    font-size: 14px;
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .dashboard-content {
+    padding: 15px;
+  }
+
+  .stats {
+    grid-template-columns: 1fr; /* Stack stats vertically on mobile */
+  }
+
+  .dashboard-task {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
+/* SMALL MOBILE (Max 480px) */
+@media (max-width: 480px) {
+  .dashboard-navbar .logo {
+    font-size: 1.2rem;
+  }
+
+  .dashboard-card,
+  .dashboard-commit-card {
+    padding: 12px;
+  }
+
+  .progress-row {
+    flex-direction: column;
+    align-items: stretch; /* Make progress bar full width */
+    gap: 8px;
+  }
+
+  .progress-bar {
+    margin: 0;
+    width: 100%;
+  }
+
+  .box p {
+    font-size: 1.5rem;
+  }
+}
