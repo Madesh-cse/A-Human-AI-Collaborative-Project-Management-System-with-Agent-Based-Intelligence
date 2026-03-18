@@ -171,10 +171,10 @@ export default function ChatInput({
           keyBindingFn={myKeyBindingFn}
           placeholder="Type a message..."
         />
-        <button onClick={(e) => {
+        <button className="send-btn" onClick={(e) => {
           e.stopPropagation(); // Prevents focusEditor from triggering twice
           sendMessage();
-        }}>Send</button>
+        }}>  ➤</button>
       </div>
 
       {showEmoji && (
