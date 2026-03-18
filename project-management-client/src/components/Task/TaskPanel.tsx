@@ -8,14 +8,14 @@ const TaskPanel = () => {
   const [rejectingTaskId, setRejectingTaskId] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const formatDateTime = (date: string) => {
-  return new Date(date).toLocaleString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-};
+    return new Date(date).toLocaleString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
 
   const updateStatus = async (
     taskId: string,
@@ -74,7 +74,6 @@ const TaskPanel = () => {
           <h3>📝 Assigned Tasks</h3>
           <span className="task-count">{assignedTasks.length}</span>
         </div>
-
         <div className="task-list">
           {assignedTasks.length === 0 && (
             <p className="empty">No tasks assigned</p>
@@ -88,30 +87,36 @@ const TaskPanel = () => {
                 <div className="task-desc">{task.description}</div>
               )}
 
-              <div className="task-meta">
-                <span>{new Date(task.createdAt).toLocaleString()}</span>
-                <span className="due-date">
-                  ⏳ {formatDateTime(task.dueDate)}
-                </span>
+              {/* Footer Row */}
+              <div className="task-footer">
+                {/* Buttons */}
+                <div className="task-actions">
+                  <button
+                    disabled={loadingId === task._id}
+                    onClick={() => updateStatus(task._id, "accepted")}
+                    className="accept-btn"
+                  >
+                    Accept
+                  </button>
+
+                  <button
+                    disabled={loadingId === task._id}
+                    onClick={() => setRejectingTaskId(task._id)}
+                    className="reject-btn"
+                  >
+                    Reject
+                  </button>
+                </div>
+
+                {/* Meta */}
+                <div className="task-meta">
+                  <span>{new Date(task.createdAt).toLocaleString()}</span>
+                  <span className="due-date">
+                    ⏳ {formatDateTime(task.dueDate)}
+                  </span>
+                </div>
               </div>
 
-              {/* Accept / Reject */}
-              <div className="task-actions">
-                <button
-                  disabled={loadingId === task._id}
-                  onClick={() => updateStatus(task._id, "accepted")}
-                  className="accept-btn"
-                >
-                  Accept
-                </button>
-                <button
-                  disabled={loadingId === task._id}
-                  onClick={() => setRejectingTaskId(task._id)}
-                  className="reject-btn"
-                >
-                  Reject
-                </button>
-              </div>
               {/* Reject Input */}
               {rejectingTaskId === task._id && (
                 <div className="reject-box">
