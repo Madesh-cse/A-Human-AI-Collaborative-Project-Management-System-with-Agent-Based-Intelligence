@@ -11,7 +11,12 @@ $border-light: rgba(255, 255, 255, 0.08);
   grid-template-columns: 240px 1fr 300px;
   min-height: 100vh;
   font-family: "Inter", sans-serif;
-  background: radial-gradient(circle at top, $purple-primary, $purple-dark 40%, $purple-deep 90%);
+  background: radial-gradient(
+    circle at top,
+    $purple-primary,
+    $purple-dark 40%,
+    $purple-deep 90%
+  );
   color: #e5e7eb;
 
   // TABLET: Stack to 2 columns
@@ -52,6 +57,16 @@ $border-light: rgba(255, 255, 255, 0.08);
       &:hover {
         background: rgba(255, 255, 255, 0.08);
       }
+
+      a {
+        margin-bottom: 8px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: 0.2s;
+        white-space: nowrap;
+        text-decoration: none;
+        color:#fff;
+      }
     }
 
     .active {
@@ -76,9 +91,11 @@ $border-light: rgba(255, 255, 255, 0.08);
       gap: 10px;
       overflow-x: auto;
       padding-bottom: 5px;
-      
+
       // Hide scrollbar but keep functionality
-      &::-webkit-scrollbar { display: none; }
+      &::-webkit-scrollbar {
+        display: none;
+      }
 
       li {
         margin-bottom: 0;
@@ -124,8 +141,15 @@ $border-light: rgba(255, 255, 255, 0.08);
       transform: translateY(-3px);
     }
 
-    p { color: #9ca3af; font-size: 14px; }
-    h2 { margin-top: 10px; color: white; font-weight: 600; }
+    p {
+      color: #9ca3af;
+      font-size: 14px;
+    }
+    h2 {
+      margin-top: 10px;
+      color: white;
+      font-weight: 600;
+    }
   }
 
   @media (max-width: 992px) {
@@ -148,13 +172,14 @@ $border-light: rgba(255, 255, 255, 0.08);
   .row {
     display: flex;
     gap: 10px;
-    
+
     @media (max-width: 768px) {
       flex-direction: column;
     }
   }
 
-  input, select {
+  input,
+  select {
     width: 100%;
     padding: 10px;
     margin-top: 10px;
@@ -181,9 +206,13 @@ $border-light: rgba(255, 255, 255, 0.08);
     transition: 0.2s;
     font-weight: 600;
 
-    &:hover { background: #7a2b87; }
-    
-    @media (max-width: 480px) { width: 100%; }
+    &:hover {
+      background: #7a2b87;
+    }
+
+    @media (max-width: 480px) {
+      width: 100%;
+    }
   }
 }
 
@@ -195,7 +224,10 @@ $border-light: rgba(255, 255, 255, 0.08);
 
   ul {
     margin-top: 10px;
-    li { margin-bottom: 8px; color: #d1d5db; }
+    li {
+      margin-bottom: 8px;
+      color: #d1d5db;
+    }
   }
 
   .success {
@@ -214,7 +246,9 @@ $border-light: rgba(255, 255, 255, 0.08);
   border-left: 1px solid rgba(255, 255, 255, 0.06);
   color: white;
 
-  h3 { margin-bottom: 15px; }
+  h3 {
+    margin-bottom: 15px;
+  }
 
   .user {
     display: flex;
@@ -229,8 +263,14 @@ $border-light: rgba(255, 255, 255, 0.08);
       object-fit: cover;
     }
 
-    p { margin: 0; font-weight: 600; }
-    span { font-size: 13px; color: #9ca3af; }
+    p {
+      margin: 0;
+      font-weight: 600;
+    }
+    span {
+      font-size: 13px;
+      color: #9ca3af;
+    }
   }
 
   // RESPONSIVE: Move panel to bottom or hidden
@@ -246,5 +286,11 @@ $border-light: rgba(255, 255, 255, 0.08);
 }
 
 /* GLOBAL SCROLLBAR */
-::-webkit-scrollbar { width: 8px; }
-::-webkit-scrollbar-thumb { background: #3f0e40; border-radius: 10px; }
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: #3f0e40;
+  border-radius: 10px;
+}
+// mongodb+srv:madesh10cse_db_user:tO3KEvHaUcfXHztI@ai-project-manager.vvaeuj6.mongodb.net/

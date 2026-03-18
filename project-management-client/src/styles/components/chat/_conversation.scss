@@ -336,17 +336,17 @@
   background: rgba(34, 37, 41, 0.9);
   backdrop-filter: blur(6px);
   border-radius: 12px;
-  padding: 14px 16px;
-  margin-bottom: 12px;
+  padding: 16px;
+  margin-bottom: 14px;
   border: 1px solid rgba(255, 255, 255, 0.06);
   cursor: pointer;
   position: relative;
+
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
 
   transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-
   animation: popIn 0.25s ease;
 
   &:hover {
@@ -354,6 +354,7 @@
     transform: translateY(-3px);
     box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
   }
+
   &::before {
     content: "";
     position: absolute;
@@ -365,6 +366,8 @@
     border-radius: 6px;
   }
 }
+
+/* ---------------- TEXT ---------------- */
 
 .task-title {
   font-size: 14px;
@@ -378,11 +381,21 @@
   color: #9ca3af;
   line-height: 1.4;
 }
+
+/* ---------------- EXTRA DATA ---------------- */
+
+.task-extra-data {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+}
+
 .task-meta {
   font-size: 11px;
   color: #6b7280;
   display: flex;
-  justify-content: space-between;
+  gap: 10px;
   align-items: center;
 }
 
@@ -391,6 +404,7 @@
   color: #fbbf24;
 }
 
+/* ---------------- STATUS BADGE ---------------- */
 
 .status-badge {
   padding: 4px 10px;
@@ -399,28 +413,20 @@
   text-transform: capitalize;
   font-weight: 600;
   display: inline-block;
-  margin-bottom: 8px;
   transition: all 0.2s ease;
 }
-
 
 .status-badge.accepted {
   background: rgba(59, 130, 246, 0.12);
   color: #3b82f6;
   border: 1px solid rgba(59, 130, 246, 0.35);
-
-  &:hover {
-    background: rgba(59, 130, 246, 0.2);
-  }
 }
-
 
 .status-badge.in-progress {
   background: rgba(245, 158, 11, 0.12);
   color: #fbbf24;
   border: 1px solid rgba(245, 158, 11, 0.35);
 }
-
 
 .status-badge.completed {
   background: rgba(34, 197, 94, 0.15);
@@ -434,6 +440,13 @@
   border: 1px solid rgba(239, 68, 68, 0.35);
 }
 
+/* ---------------- ACTION BUTTONS ---------------- */
+
+.task-actions {
+  display: flex;
+  gap: 8px;
+}
+
 .task-btn {
   padding: 6px 14px;
   border-radius: 6px;
@@ -441,7 +454,6 @@
   cursor: pointer;
   font-size: 13px;
   font-weight: 500;
-  margin-top: 6px;
   transition: all 0.2s ease;
 
   &:disabled {
@@ -449,31 +461,32 @@
     cursor: not-allowed;
   }
 }
+
+/* Accept button */
+
+.accept-btn {
+  background: #3b82f6;
+  color: white;
+
+  &:hover:not(:disabled) {
+    background: #2563eb;
+  }
+}
+
+/* Reject button */
 
 .reject-btn {
   background: rgba(239, 68, 68, 0.12);
   color: #ef4444;
   border: 1px solid rgba(239, 68, 68, 0.35);
-  padding: 6px 14px;
-  margin-left: 7px;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
 
   &:hover:not(:disabled) {
     background: #ef4444;
-    color: #fff;
-    border-color: #ef4444;
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+    color: white;
   }
 }
 
+/* Start button */
 
 .start-btn {
   background: #3b82f6;
@@ -484,6 +497,8 @@
   }
 }
 
+/* Complete button */
+
 .complete-btn {
   background: #16a34a;
   color: white;
@@ -493,6 +508,8 @@
   }
 }
 
+/* ---------------- COMPLETED LABEL ---------------- */
+
 .completed-label {
   margin-top: 6px;
   color: #22c55e;
@@ -500,13 +517,16 @@
   font-size: 13px;
 }
 
+/* ---------------- REJECT INPUT ---------------- */
+
 .reject-box {
   margin-top: 8px;
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  align-items: center;
 
   textarea {
+    flex: 1;
     resize: none;
     border-radius: 6px;
     border: 1px solid #444;
@@ -514,23 +534,35 @@
     color: #e5e7eb;
     font-size: 12px;
     padding: 6px 8px;
+    height: 34px;
   }
 
   button {
-    align-self: flex-end;
-    padding: 4px 10px;
+    padding: 6px 12px;
     font-size: 12px;
     border-radius: 6px;
     border: none;
     background: #ef4444;
     color: white;
     cursor: pointer;
+    transition: background 0.2s ease;
 
     &:hover {
       background: #dc2626;
     }
   }
 }
+
+/* ---------------- EMPTY STATE ---------------- */
+
+.empty {
+  color: #9ca3af;
+  font-size: 13px;
+  text-align: center;
+  padding: 20px 0;
+}
+
+/* ---------------- ANIMATION ---------------- */
 
 @keyframes popIn {
   from {

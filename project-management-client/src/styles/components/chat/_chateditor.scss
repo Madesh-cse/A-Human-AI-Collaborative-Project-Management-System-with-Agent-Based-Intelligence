@@ -36,18 +36,18 @@
 
     .tool-btn {
       // border: 1px solid #ddd;
-      background-color: rgba(26, 29, 33, 1);;
+      background-color: rgba(26, 29, 33, 1);
       padding: 8px 10px;
       border-radius: 8px;
-      color:#c0c0c0;
+      color: #c0c0c0;
       cursor: pointer;
       transition: 0.2s;
       font-size: 18px;
       display: flex;
       align-items: center;
       justify-content: center;
-      border:none;
-      outline:none;
+      border: none;
+      outline: none;
 
       // &:hover {
       //   background: #f7f7f7;
@@ -72,10 +72,10 @@
       padding: 10px;
       cursor: text;
       line-height: 1.5;
-      color:#c0c0c0;
+      color: #c0c0c0;
 
       .DraftEditor-root {
-        height:50px;
+        height: 50px;
         min-height: 50px;
         overflow-y: scroll;
       }
@@ -86,5 +86,25 @@
       position: absolute;
       z-index: 10;
     }
+  }
+  .send-btn {
+    width: 36px;
+    height: 36px;
+    position: absolute;
+    bottom: 10px;
+    right:7px;
+    background: #4a154b;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .send-btn:hover {
+    background: #611f69;
   }
 }
