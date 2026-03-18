@@ -137,7 +137,7 @@ function WorkSpaceDetails() {
               <span className="sand-clock">
                 <CgSandClock />
               </span>
-              20 days left in trial
+              Discuss decide deliver quickly
             </p>
             <p>
               <MdOutlineKeyboardArrowRight />
