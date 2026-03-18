@@ -22,19 +22,15 @@ interface User {
 const sidebarItems = [
   { id: "home", label: "Home", icon: <MdAddHomeWork />, route: "/home" },
   { id: "activity", label: "Activity", icon: <BiBell />, route: "/activity" },
-  {
-    id: "messages",
-    label: "Messages",
-    icon: <TbMessages />,
-    route: "/messages",
-  },
+  { id: "messages", label: "Messages", icon: <TbMessages />, route: "/messages" },
   { id: "files", label: "Files", icon: <LuFiles />, route: "/files" },
-  { id: "more", label: "more", icon: <MdMoreHoriz />, route: "/more" },
+  { id: "more", label: "More", icon: <MdMoreHoriz />, route: "/more" },
 ];
 
 function Sidebar() {
   const { workspaceId } = useParams<{ workspaceId: string }>();
   const navigate = useNavigate();
+
   const [workspaceData, setWorkspaceData] =
     useState<WorkspaceInitialName | null>(null);
   const [user, setUser] = useState<User | null>(null);
@@ -48,7 +44,6 @@ function Sidebar() {
       withCredentials: true,
     });
 
-    // REQUEST
     instance.interceptors.request.use((config) => {
       const token = localStorage.getItem("userAuthToken");
       if (token) {
@@ -57,17 +52,14 @@ function Sidebar() {
       return config;
     });
 
-    // RESPONSE
     instance.interceptors.response.use(
       (res) => res,
       async (error) => {
         const originalRequest = error.config;
 
-        // If already retried → logout
         if (error.response?.status === 401 && !originalRequest._retry) {
           originalRequest._retry = true;
 
-          // Prevent multiple refresh calls
           if (isRefreshing.current) {
             return new Promise((resolve, reject) => {
               failedQueue.current.push({ resolve, reject });
@@ -83,14 +75,12 @@ function Sidebar() {
             const response = await axios.post(
               "http://localhost:5000/api/user/refresh",
               {},
-              { withCredentials: true },
+              { withCredentials: true }
             );
 
             const newAccessToken = response.data.accessToken;
-
             localStorage.setItem("userAuthToken", newAccessToken);
 
-            // Retry queued requests
             failedQueue.current.forEach((p) => p.resolve(newAccessToken));
             failedQueue.current = [];
 
@@ -103,6 +93,7 @@ function Sidebar() {
 
             localStorage.removeItem("userAuthToken");
             navigate("/login");
+
             return Promise.reject(refreshError);
           } finally {
             isRefreshing.current = false;
@@ -110,7 +101,7 @@ function Sidebar() {
         }
 
         return Promise.reject(error);
-      },
+      }
     );
 
     return instance;
@@ -131,7 +122,6 @@ function Sidebar() {
     fetchWorkspace();
   }, [workspaceId, api]);
 
-  // get the user avatar image
   useEffect(() => {
     const fetchUser = async () => {
       try {
@@ -179,9 +169,13 @@ function Sidebar() {
             <p>Admin</p>
           </div>
         </div>
-        <div className="logout">
+      </div>
+
+      <div className="sidebar-bottom">
+        <div className="logout-sidebar">
           <Logout />
         </div>
+
         <div className="Workspace_Initial-image">
           {user?.avatar ? (
             <img
