@@ -26,30 +26,40 @@ interface Props {
 
 const TaskGrowthChart = ({ commits, tasks }: Props) => {
 
-  // convert commits + completed tasks into chart data
-
   const commitMap: Record<string, number> = {};
   const taskMap: Record<string, number> = {};
 
+  /* -------------------- COMMITS -------------------- */
+
   commits.forEach((c) => {
-    const day = new Date(c.date).toLocaleDateString();
+    const day = new Date(c.date).toISOString().slice(0, 10); // YYYY-MM-DD
 
     if (!commitMap[day]) commitMap[day] = 0;
     commitMap[day]++;
   });
 
+  /* -------------------- TASKS -------------------- */
+
   tasks.forEach((t) => {
-    if (t.status === "completed") {
-      const day = new Date(t.updatedAt || "").toLocaleDateString();
+    if (t.status === "completed" && t.updatedAt) {
+      const day = new Date(t.updatedAt).toISOString().slice(0, 10);
 
       if (!taskMap[day]) taskMap[day] = 0;
       taskMap[day]++;
     }
   });
 
-  const allDays = new Set([...Object.keys(commitMap), ...Object.keys(taskMap)]);
+  /* -------------------- MERGE DAYS -------------------- */
 
-  const chartData = Array.from(allDays).map((day) => ({
+  const allDays = [...new Set([...Object.keys(commitMap), ...Object.keys(taskMap)])];
+
+  /* -------------------- SORT DATES -------------------- */
+
+  allDays.sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
+
+  /* -------------------- CREATE CHART DATA -------------------- */
+
+  const chartData = allDays.map((day) => ({
     day,
     commits: commitMap[day] || 0,
     completedTasks: taskMap[day] || 0,
@@ -63,24 +73,39 @@ const TaskGrowthChart = ({ commits, tasks }: Props) => {
         <LineChart data={chartData}>
           <CartesianGrid strokeDasharray="3 3" />
 
-          <XAxis dataKey="day" />
-          <YAxis />
-          <Tooltip />
+          <XAxis
+            dataKey="day"
+            tickFormatter={(d) =>
+              new Date(d).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+              })
+            }
+          />
 
-          {/* commits line */}
+          <YAxis />
+          <Tooltip
+            labelFormatter={(label) =>
+              new Date(label).toLocaleDateString()
+            }
+          />
+
+          {/* Commits Line */}
           <Line
             type="monotone"
             dataKey="commits"
             stroke="#3b82f6"
             strokeWidth={3}
+            dot={{ r: 4 }}
           />
 
-          {/* completed tasks line */}
+          {/* Completed Tasks Line */}
           <Line
             type="monotone"
             dataKey="completedTasks"
             stroke="#22c55e"
             strokeWidth={3}
+            dot={{ r: 4 }}
           />
         </LineChart>
       </ResponsiveContainer>
