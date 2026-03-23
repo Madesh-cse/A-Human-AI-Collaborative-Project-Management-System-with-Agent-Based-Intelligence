@@ -8,7 +8,7 @@ import LoginLogo from "../../assets/LoginLogo.png";
 
 function Login() {
   const navigate = useNavigate();
-  // create a sate for authentication data
+  // create a sate for authentication data in variable state
   const [authuserData, setauthuserData] = useState({
     email: "",
     password: ""
