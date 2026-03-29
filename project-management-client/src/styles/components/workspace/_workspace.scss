@@ -79,6 +79,7 @@ body {
             color: #9a9b9e;
             font-family: sans-serif;
             text-align: center;
+            margin-left: -12px;
           }
           .notification-navigation {
             height: 36px;
@@ -97,7 +98,7 @@ body {
             align-items: center;
             position: relative;
 
-            p{
+            p {
               text-align: center;
             }
           }
@@ -109,7 +110,7 @@ body {
             background-color: #e01e5a;
             border: 1px solid #fff;
             top: 0px;
-            right:-10px;
+            right: -10px;
             color: white;
             font-size: 10px;
             font-weight: bold;
@@ -145,13 +146,13 @@ body {
         .logout-button {
           position: absolute;
           margin-top: auto; // pushes logout to bottom of sidebar
-          padding: 16px;
+          padding: 16px 12px;
           width: 100%;
           bottom: 20px;
 
           button {
             width: 100%;
-            padding: 10px 12px;
+            padding: 10px 10px;
             background-color: transparent;
             border: 1px solid rgba(255, 255, 255, 0.25);
             border-radius: 8px;
@@ -375,6 +376,60 @@ body {
             .expire {
               color: #888;
               margin-bottom: 20px;
+            }
+            // Variables (easy to reuse / customize)
+            $primary-color: #6366f1;
+            $border-color: #d1d5db;
+            $text-color: #374151;
+            $bg-light: #f9fafb;
+            $hover-border: #9ca3af;
+
+            .skill-container {
+              max-width: 500px;
+              margin: 20px auto;
+              padding: 20px;
+              border-radius: 12px;
+              background: #ffffff;
+              box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            }
+
+            .skill-input-row {
+              display: flex;
+              flex-direction: column;
+              gap: 6px;
+              margin-bottom: 16px;
+              width: 100%;
+
+              label {
+                font-size: 14px;
+                font-weight: 600;
+                color: $text-color;
+              }
+
+              input {
+                padding: 10px 14px;
+                border: 1px solid $border-color;
+                border-radius: 8px;
+                font-size: 14px;
+                outline: none;
+                background-color: $bg-light;
+                transition: all 0.2s ease;
+
+                &::placeholder {
+                  color: #9ca3af;
+                  font-style: italic;
+                }
+
+                &:hover {
+                  border-color: $hover-border;
+                }
+
+                &:focus {
+                  border-color: $primary-color;
+                  background-color: #fff;
+                  box-shadow: 0 0 0 2px rgba($primary-color, 0.2);
+                }
+              }
             }
           }
           .workspace-btn {
