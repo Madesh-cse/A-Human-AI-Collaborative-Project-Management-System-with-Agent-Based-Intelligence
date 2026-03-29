@@ -1,0 +1,64 @@
+// 🎨 Theme Colors
+$bg-main: #1a1d21;
+$card-bg: #222529;
+$border: #2f3338;
+
+$text-primary: #e8eaed;
+$text-secondary: #a1a1aa;
+
+$btn-bg: #24292f; // GitHub dark
+$btn-hover: #2c3137;
+
+.github-connect-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $bg-main;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, Oxygen, Ubuntu, Cantarell;
+
+  .connect-card {
+    background: $card-bg;
+    border: 1px solid $border;
+    border-radius: 12px;
+    padding: 32px 28px;
+    text-align: center;
+    width: 100%;
+    max-width: 380px;
+
+    h2 {
+      margin-bottom: 10px;
+      font-size: 20px;
+      font-weight: 600;
+      color: $text-primary;
+    }
+
+    p {
+      font-size: 14px;
+      color: $text-secondary;
+      margin-bottom: 24px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      background: $btn-bg;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background: $btn-hover;
+      }
+
+      &:active {
+        transform: scale(0.97);
+      }
+    }
+  }
+}
