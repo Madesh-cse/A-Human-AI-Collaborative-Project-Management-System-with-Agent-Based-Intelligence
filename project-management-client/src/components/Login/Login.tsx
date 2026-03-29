@@ -7,7 +7,7 @@ import { connectSocket } from "../../Socket/Socket";
 import LoginLogo from "../../assets/LoginLogo.png";
 
 function Login() {
-  const navigate = useNavigate();
+  const navigate = useNavigate() as any;
   // create a sate for authentication data in variable state
   const [authuserData, setauthuserData] = useState({
     email: "",
