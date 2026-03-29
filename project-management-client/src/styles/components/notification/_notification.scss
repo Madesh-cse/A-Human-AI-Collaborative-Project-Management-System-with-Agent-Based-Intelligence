@@ -1,97 +1,115 @@
+// 🎨 Slack Clean Dark Theme
+$bg-main: #1a1d21;
+$card-bg: #222529;
+$hover-bg: #2a2d31;
+$border: #2f3338;
+
+$slack-green: #2eb67d;
+
+$text-primary: #e8eaed;
+$text-secondary: #a1a1aa;
+
 .notifications {
-  padding: 24px;
+  padding: 28px 20px;
+  max-width: 100%;
+  background-color: $bg-main;
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, Oxygen, Ubuntu, Cantarell;
+
+  h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    color: $text-primary;
+    text-align: center;
+  }
+
+  p {
+    font-size: 14px;
+    color: $text-secondary;
+  }
+}
+
+// 📦 Invite Card (Clean + Flat)
+.invite-card {
   max-width: 720px;
   margin: 0 auto;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue",
-    sans-serif;
-}
-
-.notifications h2 {
-  font-size: 20px;
-  font-weight: 700;
-  margin-bottom: 16px;
-  color: #1d1c1d;
-}
-
-/* Invite Card */
-.invite-card {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 14px 16px;
-  border: 1px solid #e5e5e5;
+  border: 1px solid $border;
   border-radius: 10px;
   margin-bottom: 12px;
-  background-color: #ffffff;
-  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+  background-color: $card-bg;
+  transition: background 0.2s ease, border 0.2s ease;
+
+  &:hover {
+    background-color: $hover-bg;
+    border-color: #3b3f45;
+  }
 }
 
-.invite-card:hover {
-  background-color: #f8f8f8;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
-}
-
-/* Left content */
+// 👥 Left Section
 .invite-info {
   display: flex;
   align-items: center;
   gap: 12px;
+
+  h4 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: $text-primary;
+  }
+
+  p {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    color: $text-secondary;
+  }
 }
 
-/* Workspace Avatar */
+// 🟣 Avatar (Minimal - no glow)
 .workspace-avatar {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  background-color: #4a154b; /* Slack purple */
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 14px;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background-color: #4a154b; // Slack purple
+  color: #fff;
+  font-weight: 600;
+  font-size: 13px;
   display: flex;
   align-items: center;
   justify-content: center;
   text-transform: uppercase;
 }
 
-/* Workspace text */
-.invite-info h4 {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  color: #1d1c1d;
-}
-
-.invite-info p {
-  margin: 2px 0 0;
-  font-size: 13px;
-  color: #616061;
-}
-
-/* Accept Button */
+// ✅ Button (Clean Slack CTA)
 .accept-btn {
-  background-color: #007a5a; /* Slack green */
-  color: #ffffff;
+  background-color: $slack-green;
+  color: #fff;
   border: none;
   border-radius: 6px;
-  padding: 8px 14px;
+  padding: 7px 14px;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background-color: darken($slack-green, 6%);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
 }
 
-.accept-btn:hover {
-  background-color: #148567;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-}
-
-.accept-btn:active {
-  transform: scale(0.97);
-}
-
-/* Empty state */
-.notifications p {
-  font-size: 14px;
-  color: #616061;
+// 📭 Empty State
+.notifications > p {
+  text-align: center;
+  margin-top: 40px;
+  font-size: 13.5px;
 }
