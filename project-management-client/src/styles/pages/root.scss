@@ -35,9 +35,10 @@
 @use "../components/chat/conversation";
 
 // GITHUB RESPOSITOTY COMPOENT
+@use "../components/GitRespositry/GithubInt";
 @use "../components/GitRespositry/selectRespositry";
 @use "../components/GitRespositry/GitHubRepoActivity";
 
 // TASK COMPONENT
-@use "../components/Task/TaskAllocation.scss";
-@use "../components/Task/Maindashboard"
+@use "../components/Task/TaskAllocation";
+@use "../components/Task/Maindashboard";
