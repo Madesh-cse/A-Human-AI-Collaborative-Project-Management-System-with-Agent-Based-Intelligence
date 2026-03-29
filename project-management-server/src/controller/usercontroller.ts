@@ -209,7 +209,7 @@ export const getTopPerformerProfile = async (req: Request, res: Response) => {
       name: user.name,
       score: user.score,
       avatar: user.avatar
-        ? `http://localhost:5000/uploads/avatar/${user.avatar}`
+        ? `http://localhost:5000/uploads/avatars/${user.avatar}`
         : null
     }));
 

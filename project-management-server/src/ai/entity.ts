@@ -2,49 +2,92 @@ const SKILL_RULES = [
   {
     skill: "backend",
     keywords: [
-      "login",
-      "auth",
-      "authentication",
-      "jwt",
-      "token",
-      "api",
-      "server",
-      "node",
-      "express"
+      "login", "auth", "authentication", "jwt", "token",
+      "api", "rest api", "graphql", "endpoint",
+      "server", "node", "express", "middleware",
+      "authorization", "session", "cookie",
+      "upload", "file upload", "image upload",
+      "email", "otp", "verification",
+      "security", "encryption", "bcrypt",
+      "webhook", "microservice",
+      "rate limit", "validation",
+      "controller", "service", "mvc",
+      "socket", "websocket", "real-time",
+      "payment", "stripe", "razorpay"
     ]
   },
+
   {
     skill: "frontend",
     keywords: [
-      "ui",
-      "button",
-      "layout",
-      "react",
-      "css",
-      "component",
-      "design"
+      "ui", "ux", "button", "layout", "design",
+      "react", "vue", "angular",
+      "component", "props", "state", "hook",
+      "css", "scss", "tailwind", "bootstrap",
+      "responsive", "mobile", "tablet",
+      "animation", "transition", "framer",
+      "modal", "dropdown", "form",
+      "validation", "input field",
+      "dashboard", "chart", "graph",
+      "theme", "dark mode",
+      "drag and drop", "kanban",
+      "pagination", "infinite scroll",
+      "frontend", "client side",
+      "navigation", "sidebar", "navbar",
+      "performance", "lazy loading"
     ]
   },
+
   {
     skill: "database",
     keywords: [
-      "database",
-      "db",
-      "schema",
-      "mongo",
-      "query",
-      "index"
+      "database", "db", "schema",
+      "mongo", "mongodb", "mongoose",
+      "sql", "mysql", "postgres",
+      "query", "aggregation", "join",
+      "index", "indexing",
+      "optimization", "performance",
+      "migration", "seeding",
+      "data modeling", "normalization",
+      "transaction", "locking",
+      "backup", "restore",
+      "redis", "cache", "caching",
+      "nosql"
     ]
   },
+
   {
     skill: "devops",
     keywords: [
-      "deploy",
-      "docker",
-      "pipeline",
-      "nginx",
-      "ci",
-      "cd"
+      "deploy", "deployment",
+      "docker", "container",
+      "kubernetes", "k8s",
+      "nginx", "server config",
+      "ci", "cd", "pipeline",
+      "github actions", "jenkins",
+      "aws", "ec2", "s3", "lambda",
+      "azure", "gcp",
+      "hosting", "domain",
+      "ssl", "https",
+      "monitoring", "logging",
+      "scaling", "load balancer",
+      "devops", "infrastructure"
+    ]
+  },
+
+  {
+    skill: "ai-ml",
+    keywords: [
+      "ai", "ml", "machine learning",
+      "model", "training", "prediction",
+      "nlp", "natural language",
+      "chatbot", "recommendation",
+      "classification", "regression",
+      "tensorflow", "pytorch",
+      "data science", "analysis",
+      "feature engineering",
+      "dataset", "accuracy",
+      "inference"
     ]
   }
 ];
